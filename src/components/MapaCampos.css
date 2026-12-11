@@ -1,0 +1,259 @@
+.mapa-cabecera {
+  margin-bottom: clamp(36px, 5vw, 56px);
+}
+
+.mapa-app {
+  border-radius: var(--r-l);
+  border: 1px solid var(--linea);
+  background: var(--navy-2);
+  overflow: hidden;
+}
+
+.mapa-selector {
+  display: flex;
+  gap: 6px;
+  padding: 12px;
+  border-bottom: 1px solid var(--linea);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mapa-opcion {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--suave);
+  font-size: var(--t-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-corta), color var(--dur-corta);
+}
+
+.mapa-opcion:hover {
+  color: var(--hueso);
+  background: rgba(240, 242, 232, 0.06);
+}
+
+.mapa-opcion[aria-checked='true'] {
+  background: var(--hueso);
+  color: var(--navy);
+}
+
+.mapa-opcion-alerta {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--naranja);
+}
+
+.mapa-cuerpo {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+}
+
+.mapa-lienzo {
+  width: 100%;
+  height: auto;
+  background: #0e2440;
+}
+
+.mapa-cuadricula {
+  stroke: rgba(240, 242, 232, 0.04);
+}
+
+.mapa-arroyo {
+  fill: none;
+  stroke: rgba(108, 170, 220, 0.35);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.mapa-camino {
+  stroke: rgba(240, 242, 232, 0.08);
+  stroke-width: 10;
+}
+
+.mapa-campo {
+  cursor: pointer;
+  transition: opacity var(--dur-media) var(--ease-salida);
+}
+
+.mapa-campo.atenuado {
+  opacity: 0.32;
+}
+
+.mapa-lote {
+  transition: stroke var(--dur-corta), fill var(--dur-corta);
+  stroke: transparent;
+  stroke-width: 3;
+}
+
+.mapa-lote.ok {
+  fill: var(--verde);
+}
+
+.mapa-lote.alerta {
+  fill: var(--naranja);
+}
+
+.mapa-lote.potrero {
+  fill: rgba(138, 204, 44, 0.2);
+  stroke: var(--lima);
+  stroke-dasharray: 7 6;
+  stroke-width: 2;
+}
+
+.mapa-campo.activo .mapa-lote.ok {
+  fill: var(--lima);
+}
+
+.mapa-campo:hover .mapa-lote:not(.potrero) {
+  stroke: var(--lima-clara);
+}
+
+.mapa-vaca {
+  fill: var(--hueso);
+  opacity: 0.85;
+}
+
+.mapa-vaca-afuera {
+  fill: var(--naranja);
+  stroke: #0e2440;
+  stroke-width: 2;
+}
+
+.mapa-pulso {
+  fill: var(--naranja);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulso 1.6s ease-out infinite;
+}
+
+.mapa-nombre {
+  fill: var(--hueso);
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.mapa-badge {
+  fill: var(--naranja);
+}
+
+.mapa-badge-num {
+  fill: var(--navy);
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.mapa-panel {
+  border-left: 1px solid var(--linea);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.mapa-panel h3 {
+  font-size: var(--t-xl);
+}
+
+.mapa-resumen {
+  color: var(--suave);
+  font-size: var(--t-s);
+}
+
+.mapa-datos {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.mapa-datos div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--linea);
+  font-size: var(--t-s);
+}
+
+.mapa-datos dt {
+  color: var(--suave);
+}
+
+.mapa-datos dd {
+  margin: 0;
+  text-align: right;
+}
+
+.mapa-alertas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.mapa-alertas li {
+  position: relative;
+  padding: 12px 14px 12px 32px;
+  border-radius: var(--r-m);
+  background: rgba(232, 131, 58, 0.12);
+  font-size: var(--t-xs);
+  line-height: 1.5;
+}
+
+.mapa-alertas li::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 18px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--naranja);
+}
+
+.mapa-ok {
+  padding: 12px 14px;
+  border-radius: var(--r-m);
+  background: rgba(47, 158, 107, 0.18);
+  font-size: var(--t-xs);
+}
+
+.mapa-nota {
+  padding: 10px 16px;
+  border-top: 1px solid var(--linea);
+}
+
+@media (max-width: 900px) {
+  .mapa-cuerpo {
+    grid-template-columns: 1fr;
+  }
+  .mapa-panel {
+    border-left: 0;
+    border-top: 1px solid var(--linea);
+  }
+}
+
+@media (max-width: 600px) {
+  .mapa-nombre {
+    font-size: 36px;
+  }
+  .mapa-badge {
+    r: 20;
+  }
+  .mapa-badge-num {
+    font-size: 22px;
+    translate: 0 3px;
+  }
+}

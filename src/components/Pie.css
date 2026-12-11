@@ -1,0 +1,27 @@
+.pie {
+  border-top: 1px solid var(--linea);
+  padding-block: 32px;
+}
+
+.pie-fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.pie-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 1.375rem;
+  letter-spacing: -0.03em;
+}
+
+.pie-logo {
+  width: 24px;
+  height: 24px;
+}

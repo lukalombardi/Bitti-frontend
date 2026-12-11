@@ -1,0 +1,229 @@
+.saltar {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translate(-50%, -150%);
+  z-index: 100;
+  background: var(--lima-clara);
+  color: var(--navy);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.saltar:focus-visible {
+  transform: translate(-50%, 0);
+}
+
+.encabezado {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--header);
+  z-index: 40;
+  pointer-events: none;
+}
+
+.encabezado-fondo {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 29, 51, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linea);
+}
+
+.encabezado-nav {
+  position: relative;
+  height: 100%;
+  max-width: var(--ancho);
+  margin-inline: auto;
+  padding-inline: var(--margen);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 28px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity var(--dur-media) var(--ease-salida), transform var(--dur-media) var(--ease-salida);
+}
+
+.encabezado.fijo .encabezado-nav {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.encabezado-nav ul {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.encabezado-nav ul a {
+  font-size: var(--t-xs);
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--suave);
+  transition: color var(--dur-corta);
+}
+
+.encabezado-nav ul a:hover {
+  color: var(--hueso);
+}
+
+.encabezado-cta {
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: var(--t-xs);
+}
+
+@media (max-width: 960px) {
+  .encabezado-nav ul {
+    display: none;
+  }
+}
+
+/* El logo que viaja del centro al encabezado (lo mueve Encabezado.jsx) */
+.viajero {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.viajero svg {
+  display: block;
+  overflow: visible;
+}
+
+/* Zona clickeable del encabezado: el ícono (que llega volando) + el nombre chico */
+.encabezado-home {
+  position: absolute;
+  top: 0;
+  left: max(20px, calc((100vw - 1200px) / 2 + 40px));
+  height: var(--header);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 40px;
+  text-decoration: none;
+  color: var(--hueso);
+  pointer-events: none;
+  z-index: 60;
+}
+
+@media (max-width: 639px) {
+  .encabezado-home {
+    left: 20px;
+  }
+}
+
+.encabezado.fijo .encabezado-home {
+  pointer-events: auto;
+}
+
+.icono-fijo {
+  position: absolute;
+  left: 0;
+  top: 19px;
+  width: 30px;
+  height: 30px;
+  opacity: 0;
+  transition: opacity var(--dur-media) var(--ease-salida);
+}
+
+.encabezado.fijo .icono-fijo {
+  opacity: 1;
+}
+
+.header-nombre {
+  --h: 30px;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: calc(var(--h) * 1.05);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  display: inline-flex;
+  translate: 0 -0.06em;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity var(--dur-media) var(--ease-salida), transform var(--dur-media) var(--ease-salida);
+}
+
+.encabezado.fijo .header-nombre {
+  opacity: 1;
+  transform: none;
+}
+
+.header-nombre .i {
+  position: relative;
+}
+
+.header-nombre .i::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0.07em;
+  width: 0.17em;
+  height: 0.17em;
+  translate: -50% 0;
+  background: var(--lima-clara);
+  border-radius: 0.03em;
+}
+
+/* Lema y "Desplazate" debajo del logo */
+.intro-capa {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: opacity 600ms var(--ease-salida);
+}
+
+.intro-lema {
+  position: absolute;
+  top: 63svh;
+  font-family: var(--f-display);
+  font-size: var(--t-l);
+  color: var(--suave);
+  letter-spacing: -0.01em;
+  padding-inline: 24px;
+  text-align: center;
+}
+
+.intro-desplazate {
+  position: absolute;
+  bottom: 5svh;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-xs);
+  color: var(--suave);
+}
+
+.intro-desplazate .rueda {
+  animation: rueda 1.8s var(--ease-salida) infinite;
+}
+
+@keyframes rueda {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(7px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}

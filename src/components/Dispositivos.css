@@ -1,0 +1,143 @@
+.disp-cabecera {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 24px 64px;
+  align-items: end;
+  margin-bottom: clamp(40px, 6vw, 72px);
+}
+
+.disp-cabecera .bajada {
+  margin: 0;
+}
+
+.disp-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.disp {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-l);
+  overflow: hidden;
+  background: var(--navy-2);
+  border: 1px solid var(--linea);
+}
+
+.disp-ilustracion {
+  aspect-ratio: 6 / 5;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--navy-3);
+}
+
+.disp-estaca .disp-ilustracion {
+  background: #1f3a2e;
+}
+
+.disp-ilustracion svg {
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+}
+
+.disp-texto {
+  padding: 24px 24px 28px;
+}
+
+.disp-para {
+  font-size: var(--t-xs);
+  color: var(--lima);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.disp h3 {
+  font-size: var(--t-xl);
+  margin-bottom: 12px;
+}
+
+.disp-texto p:last-child {
+  color: var(--suave);
+  font-size: var(--t-s);
+}
+
+.disp-cta {
+  margin-top: 40px;
+}
+
+/* Ilustraciones */
+.disp .capa.c1 {
+  fill: #5b4a36;
+}
+.disp .capa.c2 {
+  fill: #4a3c2c;
+}
+.disp .capa.c3 {
+  fill: #3a2f23;
+}
+.disp .pieza {
+  fill: var(--lima);
+}
+.disp .pieza-clara {
+  fill: var(--lima-clara);
+}
+.disp .sensor {
+  fill: var(--naranja);
+}
+.disp .guia {
+  stroke: var(--hueso);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+.disp .rotulo {
+  fill: var(--hueso);
+  font-family: var(--f-texto);
+  font-size: 14px;
+  font-weight: 500;
+}
+.disp .correa {
+  fill: none;
+  stroke: var(--verde);
+  stroke-width: 16;
+}
+.disp .ondas {
+  fill: none;
+  stroke: var(--lima-clara);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.disp .guia-suelo {
+  fill: rgba(240, 242, 232, 0.2);
+}
+
+@media (max-width: 900px) {
+  .disp-cabecera {
+    grid-template-columns: 1fr;
+  }
+  .disp-lista {
+    grid-template-columns: 1fr;
+  }
+  .disp {
+    flex-direction: row;
+  }
+  .disp-ilustracion {
+    width: 40%;
+    aspect-ratio: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .disp {
+    flex-direction: column;
+  }
+  .disp-ilustracion {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+  }
+}

@@ -1,0 +1,63 @@
+.como-titulo {
+  max-width: 16ch;
+}
+
+.como-pasos {
+  list-style: none;
+  margin: clamp(48px, 7vw, 88px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border-top: 2px solid var(--navy);
+}
+
+.como-paso {
+  padding: 28px 32px 0 0;
+}
+
+.como-paso + .como-paso {
+  padding-left: 32px;
+  border-left: 1px solid rgba(11, 29, 51, 0.15);
+}
+
+.como-numero {
+  display: block;
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-size: clamp(4rem, 3rem + 4vw, 7rem);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  color: var(--verde);
+  margin-bottom: 28px;
+}
+
+.como-paso h3 {
+  font-size: var(--t-xl);
+  margin-bottom: 12px;
+}
+
+.como-paso p {
+  color: var(--suave-oscuro);
+  max-width: 32ch;
+}
+
+@media (max-width: 800px) {
+  .como-pasos {
+    grid-template-columns: 1fr;
+  }
+  .como-paso,
+  .como-paso + .como-paso {
+    padding: 28px 0;
+    border-left: 0;
+    border-bottom: 1px solid rgba(11, 29, 51, 0.15);
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    column-gap: 16px;
+  }
+  .como-numero {
+    grid-row: span 2;
+    margin: 0;
+    font-size: 4.5rem;
+  }
+}

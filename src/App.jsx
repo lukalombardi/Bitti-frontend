@@ -1,0 +1,36 @@
+import Encabezado from './components/Encabezado.jsx'
+import Intro from './components/Intro.jsx'
+import Agrobot from './components/Agrobot.jsx'
+import Marquee from './components/Marquee.jsx'
+import ComoFunciona from './components/ComoFunciona.jsx'
+import MapaArgentina from './components/mapa3d/MapaArgentina.jsx'
+import Equipos from './components/equipos/Equipos.jsx'
+import Gestion from './components/Gestion.jsx'
+import Faq from './components/Faq.jsx'
+import Contacto from './components/Contacto.jsx'
+import Pie from './components/Pie.jsx'
+import FondoVivo from './components/fondo/FondoVivo.jsx'
+
+export default function App() {
+  return (
+    <>
+      <a className="saltar" href="#contenido">
+        Ir al contenido
+      </a>
+      <FondoVivo />
+      <Encabezado />
+      <main id="contenido">
+        <Intro />
+        <Agrobot />
+        <Marquee />
+        <ComoFunciona />
+        <MapaArgentina />
+        <Equipos />
+        <Gestion />
+        <Faq />
+        <Contacto />
+      </main>
+      <Pie />
+    </>
+  )
+}

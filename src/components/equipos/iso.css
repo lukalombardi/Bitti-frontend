@@ -1,0 +1,85 @@
+/* Estilos del dibujo isométrico (collar y estación), con la paleta BITTI.
+   Base: ISO_CSS de collar.html, pasado a tonos navy. */
+.iso {
+  --anatomy-paper: #143153;
+  --anatomy-face: #1a3c63;
+  --anatomy-top: #21497a;
+  --anatomy-shade-0: #0e2440;
+  --anatomy-shade-1: #112b4b;
+  --anatomy-shade-2: #143255;
+  --anatomy-shade-3: #183a61;
+  --anatomy-lit-top: #2a5a92;
+  --anatomy-lit-shade: #1d4370;
+  --anatomy-hi: #dfe5d3;
+  --anatomy-mid: #8ea0b6;
+  --anatomy-lo: #4f6786;
+  --anatomy-faint: #2b4669;
+  --anatomy-lit: #ffffff;
+  --anatomy-halo: #040d18;
+  --anatomy-halo-opacity: 0.55;
+  --anatomy-dot: #f0f2e8;
+  --anatomy-weight: 0.7px;
+  --acento: var(--lima);
+  --alerta: var(--naranja);
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.iso-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.iso-svg path, .iso-svg circle { vector-effect: non-scaling-stroke; }
+.iso-fill { fill: var(--anatomy-paper); stroke: none; }
+.iso-solid[data-lit] > .iso-fill { fill: var(--anatomy-face); }
+.iso-shade, .iso-top { stroke: none; }
+.iso-shade[data-shade='0'] { fill: var(--anatomy-shade-0); }
+.iso-shade[data-shade='1'] { fill: var(--anatomy-shade-1); }
+.iso-shade[data-shade='2'] { fill: var(--anatomy-shade-2); }
+.iso-shade[data-shade='3'] { fill: var(--anatomy-shade-3); }
+.iso-top { fill: var(--anatomy-top); }
+.iso-solid[data-lit] > .iso-top { fill: var(--anatomy-lit-top); }
+.iso-solid[data-lit] > .iso-shade { fill: var(--anatomy-lit-shade); }
+.iso-solid[data-lit] > .iso-edge { stroke: var(--anatomy-lit); }
+.iso-halo { fill: var(--anatomy-halo); stroke: none; filter: blur(9px); opacity: var(--anatomy-halo-opacity); transform: translateY(3px); }
+.iso-line { fill: none; stroke: var(--anatomy-lo); stroke-width: var(--anatomy-weight); stroke-linecap: round; stroke-linejoin: round; }
+.iso-line[data-tone='hi'] { stroke: var(--anatomy-hi); }
+.iso-line[data-tone='mid'] { stroke: var(--anatomy-mid); }
+.iso-line[data-tone='lo'] { stroke: var(--anatomy-lo); }
+.iso-line[data-tone='faint'] { stroke: var(--anatomy-faint); }
+.iso-line[data-tone='lit'] { stroke: var(--anatomy-lit); }
+.iso-line[data-dotted] { stroke-dasharray: 0.01 3.5; stroke-width: 1; }
+.iso-line[data-dashed] { stroke-dasharray: 3 3; }
+.iso-line[data-flow] { stroke-dasharray: 2 6; animation: iso-flow 1600ms linear infinite; }
+.iso-wire-end { fill: var(--anatomy-paper); stroke: var(--anatomy-lo); stroke-width: var(--anatomy-weight); }
+.iso-wire[data-tone='hi'] .iso-wire-end { stroke: var(--anatomy-hi); }
+.iso-wire[data-tone='mid'] .iso-wire-end { stroke: var(--anatomy-mid); }
+.iso-dots circle { fill: var(--anatomy-dot); stroke: none; opacity: 0.32; }
+.iso-dots[data-tone='hi'] circle { opacity: 0.85; }
+.iso-dots[data-tone='mid'] circle { opacity: 0.45; }
+.iso-dots[data-tone='lo'] circle { opacity: 0.22; }
+.iso-face-text { fill: var(--anatomy-mid); font-family: var(--f-texto); }
+@keyframes iso-flow { to { stroke-dashoffset: -32; } }
+
+/* Piezas propias de las escenas */
+.iso .p-campo { fill: #173b35; stroke: none; }
+.iso .agua { fill: #24557f; }
+.iso .p-poli { fill: rgba(138, 204, 44, 0.16); stroke: var(--acento); stroke-width: 2; stroke-linejoin: round; }
+.iso .dedo { fill: var(--hueso); opacity: 0.9; }
+.iso .perimetro { fill: none; stroke: var(--anatomy-mid); stroke-width: 1.2; stroke-dasharray: 4 4; transition: stroke 0.6s; }
+.iso .perimetro.activo { stroke: var(--acento); stroke-width: 3; stroke-dasharray: none; fill: rgba(138, 204, 44, 0.06); }
+.iso .zona { fill: none; stroke: var(--acento); stroke-width: 1; stroke-dasharray: 2 5; opacity: 0; transition: opacity 0.6s; }
+.iso .zona.activo { opacity: 0.7; }
+.iso .dato { fill: var(--alerta); opacity: 0; }
+.iso .radio { fill: none; stroke: var(--lima-clara); stroke-width: 1.6; }
+.iso .sonido { fill: none; stroke: var(--lima-clara); stroke-width: 2.4; stroke-linecap: round; }
+.iso .pulso { fill: var(--alerta); stroke: #fff; stroke-width: 1; }
+.iso .sombra { fill: rgba(0, 0, 0, 0.28); }
+.iso .vaca-foco { fill: none; stroke: var(--lima-clara); stroke-width: 1.4; }
+.iso .collarito .iso-edge { stroke: var(--lima-clara); stroke-width: 1.2px; }
+.iso .collarito .iso-top, .iso .collarito .iso-shade, .iso .collarito .iso-fill { fill: var(--lima) !important; }
+.iso .collarito.apagado .iso-top, .iso .collarito.apagado .iso-shade, .iso .collarito.apagado .iso-fill { fill: #6b7a8c !important; }
+.iso .collarito.rojo .iso-top, .iso .collarito.rojo .iso-shade, .iso .collarito.rojo .iso-fill { fill: var(--alerta) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .iso-line[data-flow] { animation: none; }
+}

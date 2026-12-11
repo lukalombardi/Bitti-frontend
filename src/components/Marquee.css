@@ -1,0 +1,55 @@
+.marquee {
+  overflow: hidden;
+  background: var(--lima-clara);
+  color: var(--navy);
+  padding-block: 22px;
+}
+
+.marquee-pista {
+  display: flex;
+  width: max-content;
+  animation: desfilar 40s linear infinite;
+}
+
+.marquee-grupo {
+  display: flex;
+}
+
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 36px;
+  padding-right: 36px;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.marquee-logo {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+.marquee-logo rect:nth-child(1) {
+  fill: var(--navy);
+}
+.marquee-logo rect:nth-child(2) {
+  fill: var(--verde);
+}
+.marquee-logo rect:nth-child(3) {
+  fill: var(--navy);
+}
+
+@keyframes desfilar {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-pista {
+    animation: none;
+  }
+}

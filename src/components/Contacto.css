@@ -1,0 +1,165 @@
+.contacto-grilla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px 80px;
+  align-items: start;
+}
+
+.contacto-canales {
+  list-style: none;
+  margin: 36px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  font-family: var(--f-display);
+  font-size: var(--t-l);
+}
+
+.contacto-canales span {
+  color: var(--suave);
+}
+
+.formulario {
+  display: grid;
+  gap: 22px;
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: var(--r-l);
+  background: var(--navy-2);
+  border: 1px solid var(--linea);
+}
+
+.campo {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.campo label,
+.campo legend {
+  font-size: var(--t-xs);
+  font-weight: 500;
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.campo label {
+  margin-bottom: 0;
+}
+
+.opcional {
+  color: var(--suave);
+  font-weight: 400;
+}
+
+.campo input:not([type='checkbox']),
+.campo textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: var(--r-s);
+  border: 1px solid rgba(240, 242, 232, 0.2);
+  background: var(--navy);
+  font-size: var(--t-s);
+  transition: border-color var(--dur-corta);
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+.campo input::placeholder {
+  color: rgba(240, 242, 232, 0.4);
+}
+
+.campo input:hover,
+.campo textarea:hover {
+  border-color: rgba(240, 242, 232, 0.35);
+}
+
+.campo input:focus-visible,
+.campo textarea:focus-visible {
+  outline: 2px solid var(--lima-clara);
+  outline-offset: 0;
+  border-color: transparent;
+}
+
+.campo input[aria-invalid='true'] {
+  border-color: var(--naranja);
+}
+
+.campo-error {
+  font-size: var(--t-xs);
+  color: #f3a56b;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 242, 232, 0.2);
+  font-size: var(--t-xs);
+  transition: background-color var(--dur-corta), color var(--dur-corta), border-color var(--dur-corta);
+}
+
+.chip input:checked + span {
+  background: var(--lima-clara);
+  border-color: var(--lima-clara);
+  color: var(--navy);
+}
+
+.chip input:focus-visible + span {
+  outline: 2px solid var(--lima-clara);
+  outline-offset: 2px;
+}
+
+.formulario-enviar {
+  justify-self: start;
+}
+
+.contacto-listo {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: var(--r-l);
+  background: var(--navy-2);
+  border: 1px solid var(--linea);
+}
+
+.contacto-listo h3 {
+  font-size: var(--t-xl);
+}
+
+.contacto-listo p {
+  color: var(--suave);
+}
+
+@media (max-width: 860px) {
+  .contacto-grilla {
+    grid-template-columns: 1fr;
+  }
+}
