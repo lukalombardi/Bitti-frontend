@@ -1,8 +1,41 @@
+.contacto {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--linea);
+}
+
+.contacto::before {
+  content: '';
+  position: absolute;
+  left: -300px;
+  bottom: -400px;
+  width: 800px;
+  height: 800px;
+  border: 1px solid rgba(201, 246, 107, 0.09);
+  border-radius: 50%;
+  box-shadow: 0 0 0 80px rgba(201, 246, 107, 0.025), 0 0 0 160px rgba(201, 246, 107, 0.015);
+  pointer-events: none;
+}
+
 .contacto-grilla {
+  position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1.05fr;
   gap: 48px 80px;
   align-items: start;
+}
+
+.contacto .titulo {
+  max-width: 11ch;
+  font-size: clamp(2.75rem, 5vw, 4.75rem);
+  letter-spacing: -0.055em;
+}
+
+.contacto .bajada {
+  max-width: 32ch;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  margin-top: 28px;
 }
 
 .contacto-canales {
@@ -12,7 +45,7 @@
   display: grid;
   gap: 10px;
   font-family: var(--f-display);
-  font-size: var(--t-l);
+  font-size: .9rem;
 }
 
 .contacto-canales span {
@@ -23,9 +56,10 @@
   display: grid;
   gap: 22px;
   padding: clamp(24px, 4vw, 40px);
-  border-radius: var(--r-l);
-  background: var(--navy-2);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(240, 242, 232, .055), rgba(240, 242, 232, .015));
   border: 1px solid var(--linea);
+  box-shadow: 0 24px 64px -42px rgba(0, 0, 0, .6);
 }
 
 .campo {
@@ -59,9 +93,9 @@
   width: 100%;
   min-height: 48px;
   padding: 12px 14px;
-  border-radius: var(--r-s);
-  border: 1px solid rgba(240, 242, 232, 0.2);
-  background: var(--navy);
+  border-radius: 8px;
+  border: 1px solid rgba(240, 242, 232, 0.15);
+  background: rgba(1, 19, 24, .35);
   font-size: var(--t-s);
   transition: border-color var(--dur-corta);
 }
@@ -137,7 +171,20 @@
 }
 
 .formulario-enviar {
-  justify-self: start;
+  justify-self: stretch;
+  justify-content: space-between;
+  min-height: 54px;
+  margin-top: 3px;
+}
+
+.formulario-enviar::after {
+  content: '↗';
+  font-size: 1.4rem;
+  transition: transform var(--dur-media) var(--ease-salida);
+}
+
+.formulario-enviar:hover::after {
+  transform: translate(2px, -2px);
 }
 
 .contacto-listo {

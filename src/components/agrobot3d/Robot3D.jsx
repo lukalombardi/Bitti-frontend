@@ -38,15 +38,30 @@ export default function Robot3D(props) {
   return (
     <Canvas
       className="robot-canvas"
-      frameloop={reducido ? 'demand' : activo ? 'always' : 'never'}
+      frameloop={!activo ? 'never' : reducido ? 'demand' : 'always'}
       dpr={[1, 1.5]}
       flat
       gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
       camera={{ position: [0, 0.2, 6], fov: 34 }}
     >
       <Escena {...props} />
+      <VigilarContexto onFallo={props.onFallo} />
     </Canvas>
   )
+}
+
+function VigilarContexto({ onFallo }) {
+  const { gl } = useThree()
+  useEffect(() => {
+    const canvas = gl.domElement
+    const perdido = (event) => {
+      event.preventDefault()
+      onFallo?.()
+    }
+    canvas.addEventListener('webglcontextlost', perdido)
+    return () => canvas.removeEventListener('webglcontextlost', perdido)
+  }, [gl, onFallo])
+  return null
 }
 
 function crearFormaHoja() {

@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import RobotEstatico from './RobotEstatico.jsx'
 import './AgrobotRobot.css'
 
@@ -18,7 +18,10 @@ const ESTADOS = {
 function hayWebGL() {
   try {
     const c = document.createElement('canvas')
-    return Boolean(c.getContext('webgl2') || c.getContext('webgl'))
+    const gl = c.getContext('webgl2')
+    const disponible = Boolean(gl)
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return disponible
   } catch {
     return false
   }
@@ -40,28 +43,35 @@ export default function AgrobotRobot({ modo, reducido }) {
   const [cerca, setCerca] = useState(false) // se monta recién cuando la sección se acerca
   const [visible, setVisible] = useState(false)
   const [saludo, setSaludo] = useState(0)
-  const [webgl] = useState(hayWebGL)
+  const [webgl, setWebgl] = useState(hayWebGL)
+  const [paginaVisible, setPaginaVisible] = useState(() => !document.hidden)
   const [conMouse] = useState(() => window.matchMedia('(pointer: fine)').matches)
   const saludoHecho = useRef(false)
+  const usarRespaldo = useCallback(() => setWebgl(false), [])
 
   useEffect(() => {
     const el = caja.current
+    let saludoPendiente
     const lejos = new IntersectionObserver(([e]) => e.isIntersecting && setCerca(true), { rootMargin: '600px 0px' })
     const enPantalla = new IntersectionObserver(
       ([e]) => {
         setVisible(e.isIntersecting)
         if (e.isIntersecting && !saludoHecho.current) {
           saludoHecho.current = true
-          setTimeout(() => setSaludo((n) => n + 1), 400)
+          saludoPendiente = setTimeout(() => setSaludo((n) => n + 1), 400)
         }
       },
       { threshold: 0.3 },
     )
     lejos.observe(el)
     enPantalla.observe(el)
+    const alCambiarVisibilidad = () => setPaginaVisible(!document.hidden)
+    document.addEventListener('visibilitychange', alCambiarVisibilidad)
     return () => {
+      clearTimeout(saludoPendiente)
       lejos.disconnect()
       enPantalla.disconnect()
+      document.removeEventListener('visibilitychange', alCambiarVisibilidad)
     }
   }, [])
 
@@ -76,7 +86,7 @@ export default function AgrobotRobot({ modo, reducido }) {
         {cerca && webgl ? (
           <SinRomper respaldo={<RobotEstatico />}>
             <Suspense fallback={<RobotEstatico />}>
-              <Robot3D modo={modo} activo={visible} reducido={reducido} saludo={saludo} seguirMouse={conMouse} />
+              <Robot3D modo={modo} activo={visible && paginaVisible} reducido={reducido} saludo={saludo} seguirMouse={conMouse && visible && paginaVisible} onFallo={usarRespaldo} />
             </Suspense>
           </SinRomper>
         ) : (

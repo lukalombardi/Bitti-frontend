@@ -39,7 +39,7 @@ export default function Agrobot() {
       setPalabras(palabrasRespuesta.length)
       return
     }
-    if (!visible && fase === 'espera') return
+    if (!visible) return
 
     let timer
     if (fase === 'espera') {
@@ -75,6 +75,7 @@ export default function Agrobot() {
   return (
     <section id="agrobot" className="seccion agrobot">
       <div className="contenedor">
+        <p className="seccion-indice">02 / Inteligencia para tu día a día</p>
         <div className="agrobot-cabecera">
           <h2 className="titulo">Preguntale a tu campo.</h2>
           <p className="bajada">

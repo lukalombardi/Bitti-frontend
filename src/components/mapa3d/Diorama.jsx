@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
 // El campo en 3D que aparece sobre la provincia: lotes, estacas, potrero con ganado,
@@ -28,6 +28,13 @@ export default function Diorama({ campo, abierto, reducido, posicion }) {
   const grupo = useRef(null)
   const escala = useRef(0)
   const reloj = useRef(0)
+  const bordesPlataforma = useMemo(() => {
+    const caja = new THREE.BoxGeometry(LADO, 0.001, LADO)
+    const bordes = new THREE.EdgesGeometry(caja)
+    caja.dispose()
+    return bordes
+  }, [])
+  useEffect(() => () => bordesPlataforma.dispose(), [bordesPlataforma])
 
   // Lotes del 2D normalizados a la plataforma
   const { lotes, potrero, estacas } = useMemo(() => {
@@ -74,8 +81,7 @@ export default function Diorama({ campo, abierto, reducido, posicion }) {
         <boxGeometry args={[LADO, 0.16, LADO]} />
         <meshStandardMaterial color={C.base} roughness={0.8} />
       </mesh>
-      <lineSegments position={[0, 0.081, 0]}>
-        <edgesGeometry args={[new THREE.BoxGeometry(LADO, 0.001, LADO)]} />
+      <lineSegments position={[0, 0.081, 0]} geometry={bordesPlataforma}>
         <lineBasicMaterial color={C.borde} transparent opacity={0.5} />
       </lineSegments>
 
@@ -108,6 +114,7 @@ function Anillo({ color, demora = 0, reducido, radio = 0.18, y = 0 }) {
       ref.current.visible = false
       return
     }
+    ref.current.visible = true
     t.current = (t.current + d) % 2
     const k = t.current / 2
     ref.current.scale.setScalar(0.3 + k * 1.6)

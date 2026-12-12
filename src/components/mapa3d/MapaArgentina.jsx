@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { CAMPOS } from '../../data/campos.js'
 import { useReducedMotion } from '../../hooks/useReducedMotion.js'
 import MapaCampos from '../MapaCampos.jsx'
@@ -9,7 +9,10 @@ const Escena = lazy(() => import('./Escena.jsx'))
 function hayWebGL() {
   try {
     const c = document.createElement('canvas')
-    return Boolean(c.getContext('webgl2') || c.getContext('webgl'))
+    const gl = c.getContext('webgl2')
+    const disponible = Boolean(gl)
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return disponible
   } catch {
     return false
   }
@@ -21,21 +24,34 @@ const ANCLAS = { esperanza: 'abajo', rita: 'derecha' }
 const humedadTexto = (h) => (h == null ? 'Potrero' : `${h} %`)
 
 export default function MapaArgentina() {
-  const [webgl] = useState(hayWebGL)
+  const [webgl, setWebgl] = useState(hayWebGL)
   if (!webgl) return <MapaCampos /> // sin WebGL queda el mapa plano
-  return <Mapa3D />
+  return <MapaSeguro><Mapa3D onFallo={() => setWebgl(false)} /></MapaSeguro>
 }
 
-function Mapa3D() {
+class MapaSeguro extends Component {
+  state = { error: false }
+  static getDerivedStateFromError() {
+    return { error: true }
+  }
+  render() {
+    return this.state.error ? <MapaCampos /> : this.props.children
+  }
+}
+
+function Mapa3D({ onFallo }) {
   const reducido = useReducedMotion()
   const [movil] = useState(() => window.matchMedia('(pointer: coarse)').matches)
   const [elegido, setElegido] = useState(null)
   const [cerca, setCerca] = useState(false)
   const [visible, setVisible] = useState(false)
+  const [paginaVisible, setPaginaVisible] = useState(() => !document.hidden)
   const seccion = useRef(null)
   const tooltip = useRef(null)
   const etiquetas = useRef({})
   const panelRef = useRef(null)
+  const botonesCampo = useRef({})
+  const ultimoCampo = useRef(null)
   const campo = CAMPOS.find((c) => c.id === elegido) ?? null
 
   useEffect(() => {
@@ -44,9 +60,13 @@ function Mapa3D() {
     const enPantalla = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.05 })
     lejos.observe(el)
     enPantalla.observe(el)
+    const alCambiarVisibilidad = () => setPaginaVisible(!document.hidden)
+    document.addEventListener('visibilitychange', alCambiarVisibilidad)
     return () => {
       lejos.disconnect()
       enPantalla.disconnect()
+      document.removeEventListener('visibilitychange', alCambiarVisibilidad)
+      document.body.style.cursor = ''
     }
   }, [])
 
@@ -59,7 +79,13 @@ function Mapa3D() {
   }, [elegido])
 
   useEffect(() => {
-    if (elegido) panelRef.current?.focus({ preventScroll: true })
+    if (elegido) {
+      ultimoCampo.current = elegido
+      panelRef.current?.focus({ preventScroll: true })
+    } else if (ultimoCampo.current) {
+      botonesCampo.current[ultimoCampo.current]?.focus({ preventScroll: true })
+      ultimoCampo.current = null
+    }
   }, [elegido])
 
   const alHover = useCallback((info) => {
@@ -95,7 +121,8 @@ function Mapa3D() {
               onHover={movil ? undefined : alHover}
               reducido={reducido}
               movil={movil}
-              activo={visible}
+              activo={visible && paginaVisible}
+              onFallo={onFallo}
               etiquetas={etiquetas}
             />
           </Suspense>
@@ -119,6 +146,7 @@ function Mapa3D() {
 
       <div className="contenedor mapa3d-ui">
         <div className="mapa3d-intro" hidden={Boolean(campo)}>
+          <p className="mapa3d-eyebrow">Tu campo, en perspectiva</p>
           <h2 className="titulo">Todos tus campos, en un mapa.</h2>
           <p className="bajada">
             Mi campo abre con el país entero y tus establecimientos marcados. Elegí uno y entrás a ver qué pasa ahí, en
@@ -127,7 +155,7 @@ function Mapa3D() {
           <ul className="mapa3d-lista">
             {CAMPOS.map((c) => (
               <li key={c.id}>
-                <button type="button" onClick={() => elegir(c.id)}>
+                <button type="button" ref={(el) => { botonesCampo.current[c.id] = el }} onClick={() => elegir(c.id)}>
                   <span>
                     <strong>{c.nombre}</strong>
                     <span className="mapa3d-lista-prov">{c.provinciaNombre}</span>

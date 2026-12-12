@@ -1,12 +1,12 @@
 :root {
-  --navy: #0b1d33;
-  --navy-2: #112a48;
-  --navy-3: #18375c;
+  --navy: #0a1e29;
+  --navy-2: #112e38;
+  --navy-3: #1a3a43;
   --linea: rgba(240, 242, 232, 0.12);
-  --hueso: #f0f2e8;
+  --hueso: #f2f3e8;
   --hueso-2: #e3e7d6;
   --lima: #8acc2c;
-  --lima-clara: #ccf46d;
+  --lima-clara: #c9f66b;
   --verde: #2f9e6b;
   --naranja: #e8833a;
   --suave: rgba(240, 242, 232, 0.7);
@@ -27,9 +27,9 @@
   --r-m: 14px;
   --r-l: 22px;
 
-  --ancho: 1200px;
+  --ancho: 1280px;
   --margen: clamp(20px, 4vw, 40px);
-  --header: 68px;
+  --header: 80px;
 
   --dur-corta: 160ms;
   --dur-media: 280ms;
@@ -156,6 +156,7 @@ select {
 
 .boton:hover {
   background: #d9f98c;
+  transform: translateY(-2px);
 }
 
 .boton:active {
@@ -165,7 +166,29 @@ select {
 .boton[disabled] {
   opacity: 0.6;
   cursor: progress;
+  transform: none;
 }
+
+.seccion-indice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  color: var(--lima-clara);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.seccion-indice::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+}
+
+::selection { color: var(--navy); background: var(--lima-clara); }
 
 .boton-secundario {
   background: transparent;

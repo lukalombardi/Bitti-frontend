@@ -20,12 +20,13 @@ const COLOR = {
 
 const CON_CAMPO = new Set(CAMPOS.map((c) => c.provincia))
 const ALTO_DIORAMA = 1.1
+const COLOR_FONDO = new THREE.Color(COLOR.fondo)
 
 export default function Escena(props) {
   const { activo, reducido, movil } = props
   return (
     <Canvas
-      frameloop={activo ? 'always' : 'never'}
+      frameloop={!activo ? 'never' : reducido ? 'demand' : 'always'}
       dpr={movil ? 1 : [1, 1.5]}
       gl={{ antialias: !movil, powerPreference: 'high-performance' }}
       camera={{ fov: 32, near: 0.1, far: 300, position: [0, 60, 30] }}
@@ -34,11 +35,26 @@ export default function Escena(props) {
       <color attach="background" args={[COLOR.fondo]} />
       <fog attach="fog" args={[COLOR.fondo, 50, 120]} />
       <Contenido {...props} reducido={reducido} />
+      <VigilarContexto onFallo={props.onFallo} />
     </Canvas>
   )
 }
 
-function Contenido({ elegido, onElegir, onHover, reducido, movil, etiquetas }) {
+function VigilarContexto({ onFallo }) {
+  const { gl } = useThree()
+  useEffect(() => {
+    const canvas = gl.domElement
+    const perdido = (event) => {
+      event.preventDefault()
+      onFallo?.()
+    }
+    canvas.addEventListener('webglcontextlost', perdido)
+    return () => canvas.removeEventListener('webglcontextlost', perdido)
+  }, [gl, onFallo])
+  return null
+}
+
+function Contenido({ elegido, onElegir, onHover, reducido, movil, etiquetas, activo }) {
   const elevaciones = useRef({}) // cuánto está levantada cada provincia (lo leen los marcadores)
   const hoverRef = useRef(null)
   const campoElegido = CAMPOS.find((c) => c.id === elegido) ?? null
@@ -86,13 +102,14 @@ function Contenido({ elegido, onElegir, onHover, reducido, movil, etiquetas }) {
         )
       })}
 
-      <Camara campo={campoElegido} reducido={reducido} movil={movil} />
+      <Camara campo={campoElegido} reducido={reducido} movil={movil} activo={activo} />
       <Etiquetas etiquetas={etiquetas} elevaciones={elevaciones} oculto={Boolean(campoElegido)} />
     </>
   )
 }
 
 function Provincia({ prov, conCampo, elegida, atenuada, elevaciones, hoverRef, reducido, movil, onHover, onElegir }) {
+  const { invalidate } = useThree()
   const grupo = useRef(null)
   const material = useRef(null)
   const hover = useRef(false)
@@ -126,7 +143,7 @@ function Provincia({ prov, conCampo, elegida, atenuada, elevaciones, hoverRef, r
     colorBase.set(
       conCampo ? (hover.current || elegida ? COLOR.conCampoHover : COLOR.conCampo) : hover.current ? COLOR.provinciaHover : COLOR.provincia,
     )
-    if (atenuada) colorBase.lerp(new THREE.Color(COLOR.fondo), 0.45)
+    if (atenuada) colorBase.lerp(COLOR_FONDO, 0.45)
     material.current.color.lerp(colorBase, reducido ? 1 : 1 - Math.exp(-10 * dt))
   })
 
@@ -135,11 +152,13 @@ function Provincia({ prov, conCampo, elegida, atenuada, elevaciones, hoverRef, r
     if (hoverRef.current && hoverRef.current !== hover) hoverRef.current.current = false
     hover.current = true
     hoverRef.current = hover
+    invalidate()
     onHover?.({ id: prov.id, nombre: prov.nombre, x: e.nativeEvent.clientX, y: e.nativeEvent.clientY })
     document.body.style.cursor = conCampo ? 'pointer' : 'default'
   }
   const salir = () => {
     hover.current = false
+    invalidate()
     onHover?.(null)
     document.body.style.cursor = ''
   }
@@ -182,7 +201,8 @@ function Marcador({ campo, elevaciones, oculto, reducido, onElegir }) {
     if (!g) return
     const lev = elevaciones.current[campo.provincia] ?? 0
     g.position.set(x, ALTO_PROVINCIA + lev, z)
-    const e = THREE.MathUtils.damp(g.scale.x, oculto ? 0.001 : 1, 8, d)
+    const objetivo = oculto ? 0.001 : 1
+    const e = reducido ? objetivo : THREE.MathUtils.damp(g.scale.x, objetivo, 8, Math.min(d, 0.1))
     g.scale.setScalar(e)
     g.visible = e > 0.01
     if (anillo.current && !reducido) {
@@ -216,7 +236,7 @@ function Marcador({ campo, elevaciones, oculto, reducido, onElegir }) {
 }
 
 // Cámara: vista del país (con un leve paralaje del mouse) o viaje hasta el campo elegido
-function Camara({ campo, reducido, movil }) {
+function Camara({ campo, reducido, movil, activo }) {
   const { camera, size } = useThree()
   const mira = useRef(new THREE.Vector3())
   const mouse = useRef({ x: 0, y: 0 })
@@ -224,14 +244,14 @@ function Camara({ campo, reducido, movil }) {
   const primera = useRef(true)
 
   useEffect(() => {
-    if (movil || reducido) return
+    if (movil || reducido || !activo) return
     const mover = (e) => {
       mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1
       mouse.current.y = (e.clientY / window.innerHeight) * 2 - 1
     }
     window.addEventListener('pointermove', mover, { passive: true })
     return () => window.removeEventListener('pointermove', mover)
-  }, [movil, reducido])
+  }, [movil, reducido, activo])
 
   useFrame((_, d) => {
     const dt = Math.min(d, 0.1)
@@ -264,6 +284,7 @@ function Camara({ campo, reducido, movil }) {
       mira.current.z = THREE.MathUtils.damp(mira.current.z, destino.mira.z, vel * 1.3, dt)
     }
     camera.lookAt(mira.current)
+    camera.updateMatrixWorld()
   })
   return null
 }
