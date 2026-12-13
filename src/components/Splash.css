@@ -1,0 +1,35 @@
+/* Animación de entrada con el logo (Splash.jsx) */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: var(--navy);
+  transition: opacity 600ms var(--ease-salida), visibility 600ms;
+}
+
+.splash.saliendo {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-logo {
+  display: block;
+  overflow: visible;
+  width: min(80vw, 640px);
+  height: auto;
+  transform: translateY(-4vh);
+  transition: transform 600ms var(--ease-salida);
+}
+
+.splash.saliendo .splash-logo {
+  transform: translateY(-4vh) scale(0.92);
+}
+
+/* Mientras dura la animación no se puede scrollear */
+html.splash-activo,
+html.splash-activo body {
+  overflow: hidden;
+}
