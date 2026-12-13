@@ -10,13 +10,17 @@ import Faq from './components/Faq.jsx'
 import Contacto from './components/Contacto.jsx'
 import Pie from './components/Pie.jsx'
 import FondoVivo from './components/fondo/FondoVivo.jsx'
+import Splash from './components/Splash.jsx'
+import { useScrollReveal } from './hooks/useScrollReveal.js'
 
 export default function App() {
+  useScrollReveal()
   return (
     <>
       <a className="saltar" href="#contenido">
         Ir al contenido
       </a>
+      <Splash />
       <FondoVivo />
       <Encabezado />
       <main id="contenido">

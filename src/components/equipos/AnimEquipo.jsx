@@ -11,7 +11,10 @@ const CARGAR = {
 function hayWebGL() {
   try {
     const c = document.createElement('canvas')
-    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')))
+    const gl = c.getContext('webgl2')
+    const disponible = Boolean(gl)
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return disponible
   } catch {
     return false
   }
@@ -44,8 +47,11 @@ export default function AnimEquipo({ id, reducido }) {
   useEffect(() => {
     let vivo = true
     let ctl = null
+    let enPantalla = false
     const nodo = escenario.current
     setEstado('cargando')
+    setMostrarCarga(false)
+    setPasos([])
     setPaso(0)
     setLectura('')
     setPausado(reducido)
@@ -55,24 +61,31 @@ export default function AnimEquipo({ id, reducido }) {
       return () => clearTimeout(aviso)
     }
     CARGAR[id]()
-      .then((montar) => montar(nodo, { reducido, alPaso: (i) => vivo && setPaso(i), alLeer: (t) => vivo && setLectura(t) }))
+      .then((montar) => vivo ? montar(nodo, { reducido, alPaso: (i) => vivo && setPaso(i), alLeer: (t) => vivo && setLectura(t) }) : null)
       .then((c) => {
+        if (!c) return
         if (!vivo) return c.destruir()
         ctl = c
         control.current = c
+        c.visible(enPantalla && !document.hidden)
         setPasos(c.pasos)
         setEstado('listo')
       })
       .catch(() => vivo && setEstado('error'))
-    const io = new IntersectionObserver(([e]) => ctl?.visible(e.isIntersecting))
+    const actualizarVisibilidad = () => ctl?.visible(enPantalla && !document.hidden)
+    const io = new IntersectionObserver(([e]) => {
+      enPantalla = e.isIntersecting
+      actualizarVisibilidad()
+    })
     io.observe(nodo)
+    document.addEventListener('visibilitychange', actualizarVisibilidad)
     return () => {
       vivo = false
       clearTimeout(aviso)
       io.disconnect()
+      document.removeEventListener('visibilitychange', actualizarVisibilidad)
       ctl?.destruir()
       control.current = null
-      setMostrarCarga(false)
     }
   }, [id, reducido])
 

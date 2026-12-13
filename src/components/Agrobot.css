@@ -1,6 +1,6 @@
 .agrobot {
   position: relative;
-  padding-top: clamp(40px, 6vw, 80px);
+  padding-top: clamp(80px, 9vw, 120px);
 }
 
 .agrobot-cabecera {
@@ -52,7 +52,7 @@
 .ventana {
   position: relative;
   width: 100%;
-  background: var(--navy-2);
+  background: linear-gradient(145deg, #15323d, #0e252e);
   border: 1px solid var(--linea);
   border-radius: var(--r-l);
   box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.6), 0 0 0 8px rgba(138, 204, 44, 0.04);

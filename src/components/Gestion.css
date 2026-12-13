@@ -1,48 +1,38 @@
-.gestion-grilla {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 48px 80px;
-  align-items: start;
-}
-
-.gestion-cabecera {
-  position: sticky;
-  top: calc(var(--header) + 32px);
-}
-
-.gestion-lista {
-  margin: 0;
-  border-top: 2px solid var(--navy);
-}
-
-.gestion-item {
-  display: grid;
-  grid-template-columns: 160px 1fr;
-  gap: 8px 24px;
-  padding: 26px 0;
-  border-bottom: 1px solid rgba(11, 29, 51, 0.15);
-}
-
-.gestion-item dt {
-  font-family: var(--f-display);
-  font-weight: 600;
-  font-size: var(--t-l);
-  letter-spacing: -0.02em;
-}
-
-.gestion-item dd {
-  margin: 0;
-  color: var(--suave-oscuro);
-}
-
+.gestion { position: relative; }
+.gestion-grilla { display: grid; grid-template-columns: 1fr 1fr; gap: 48px 100px; align-items: start; }
+.gestion-cabecera { position: sticky; top: calc(var(--header) + 32px); }
+.gestion-ceja { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .15em; }
+.gestion-ceja > span { width: 7px; height: 7px; background: #648d43; border-radius: 50%; }
+.gestion-cabecera .titulo { font-size: clamp(2.5rem, 4.4vw, 4rem); }
+.gestion-cabecera .titulo > span { color: #527447; }
+.gestion-cabecera .bajada { font-size: 1.05rem; max-width: 38ch; }
+.gestion-lista { margin: 48px 0 0; border-top: 1px solid #9da995; }
+.gestion-item { padding: 28px 0; border-bottom: 1px solid rgba(11, 29, 51, .15); }
+.gestion-item dt { display: flex; align-items: center; gap: 16px; font-family: var(--f-display); font-weight: 500; font-size: 1.5rem; letter-spacing: -.03em; }
+.gestion-indice { color: #6b7c65; font-size: .75rem; letter-spacing: 0; }
+.gestion-flecha { margin-left: auto; color: #6a8158; font-size: 1.25rem; transition: transform 240ms ease; }
+.gestion-item:hover .gestion-flecha { transform: translate(3px, -3px); }
+.gestion-item dd { margin: 12px 28px 0 34px; color: var(--suave-oscuro); font-size: .95rem; line-height: 1.7; }
+.gestion-vista { margin-top: 38px; overflow: hidden; border: 1px solid #d0d8c8; border-radius: 14px; background: #f8f9f1; box-shadow: 0 20px 40px -25px #4351354d; }
+.gestion-vista-barra { display: flex; align-items: center; gap: 20px; border-bottom: 1px solid #dee4d6; padding: 14px 18px; font-size: .7rem; color: #5f715c; }
+.gestion-vista-marca { color: #183b32; font-weight: 700; font-size: 1.12rem; letter-spacing: -.06em; line-height: 1; }
+.gestion-vista-demo { margin-left: auto; padding: 3px 8px; border: 1px solid #d4deca; border-radius: 4px; font-size: .6rem; text-transform: uppercase; letter-spacing: .07em; }
+.gestion-vista-cuerpo { display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; }
+.gestion-parcela { min-width: 0; }
+.gestion-parcela svg { width: 100%; height: auto; }
+.gestion-actividad { padding: 16px 16px 16px 0; font-size: .63rem; }
+.gestion-actividad > p { color: #53674e; font-weight: 600; margin-bottom: 13px; }
+.gestion-actividad > span { display: flex; align-items: center; gap: 8px; padding: 7px 0; color: #596b52; }
+.gestion-actividad i { position: relative; width: 7px; height: 7px; border-radius: 50%; background: #8bac61; }
+.gestion-actividad > span:not(:last-child) i::after { content: ''; position: absolute; left: 3px; top: 8px; height: 20px; width: 1px; background: #cbd7bf; }
+.gestion-vista-pie { display: flex; align-items: center; gap: 8px; border-top: 1px solid #dee4d6; padding: 13px 18px; color: #5d7255; font-size: .65rem; }
+.gestion-archivo-icono { display: inline-flex; justify-content: center; align-items: center; width: 20px; height: 20px; border-radius: 50%; background: #e8eedb; color: #526b43; }
+.gestion-pulso { transform-box: fill-box; transform-origin: center; animation: gestion-radar 4s ease-out infinite; }
+@keyframes gestion-radar { from { transform: scale(.6); opacity: .8; } to { transform: scale(2); opacity: 0; } }
 @media (max-width: 860px) {
-  .gestion-grilla {
-    grid-template-columns: 1fr;
-  }
-  .gestion-cabecera {
-    position: static;
-  }
-  .gestion-item {
-    grid-template-columns: 1fr;
-  }
+  .gestion-grilla { grid-template-columns: 1fr; gap: 40px; }
+  .gestion-cabecera { position: static; }
+  .gestion-lista { margin-top: 0; }
+  .gestion-vista { max-width: 500px; }
 }
+@media (prefers-reduced-motion: reduce) { .gestion-pulso { animation: none; } .gestion-flecha { transition: none; } }

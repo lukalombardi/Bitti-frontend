@@ -105,7 +105,7 @@ export async function montarEstaca(contenedor, { reducido = false, alPaso = () =
   contenedor.append(capaRotulos)
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, canvas, alpha: true })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
   const escena = new THREE.Scene()
   const camara = new THREE.PerspectiveCamera(32, 1, 5, 60000)
   camara.up.set(0, 0, 1)
@@ -241,11 +241,13 @@ export async function montarEstaca(contenedor, { reducido = false, alPaso = () =
     }
   }
 
-  let actual = 0, inicioPaso = 0, anda = !reducido
+  // Reloj propio: ni una pausa ni salir de pantalla adelantan la demostración.
+  let actual = 0, inicioPaso = 0, tiempo = 0, anda = !reducido
+  let rid = 0, ult = 0, visible = true, destruido = false
   function ir(i) {
     actual = (i + PASOS.length) % PASOS.length
     const p = PASOS[actual]
-    inicioPaso = performance.now()
+    inicioPaso = tiempo
     const desp = !!p.despiece
     for (const id in piezas) {
       const a = piezas[id]
@@ -271,7 +273,7 @@ export async function montarEstaca(contenedor, { reducido = false, alPaso = () =
       azQ = p.az
       elQ = p.el
     }
-    if (reducido) {
+    if (!anda) {
       foco.copy(focoQ); dist = distQ; az = azQ; el = elQ
       for (const id in piezas) { piezas[id].d.copy(piezas[id].dq); piezas[id].o = piezas[id].oq }
     }
@@ -286,16 +288,24 @@ export async function montarEstaca(contenedor, { reducido = false, alPaso = () =
     renderer.setSize(ancho, alto, false)
     camara.aspect = ancho / alto
     camara.updateProjectionMatrix()
+    pedirCuadro()
   }
   const ro = new ResizeObserver(medir)
   ro.observe(contenedor)
   medir()
 
-  let rid = 0, ult = performance.now(), visible = true
+  function pedirCuadro() {
+    if (destruido || !visible || rid) return
+    ult = performance.now()
+    rid = requestAnimationFrame(cuadro)
+  }
+
   function cuadro(ahora) {
     rid = 0
-    const dt = Math.min(0.05, (ahora - ult) / 1000)
+    if (destruido || !visible) return
+    const dt = anda ? Math.min(0.05, (ahora - ult) / 1000) : 0
     ult = ahora
+    tiempo += dt * 1000
     const e = reducido ? 1 : 1 - Math.exp(-dt * 3.2)
     const p = PASOS[actual]
     foco.lerp(focoQ, e)
@@ -313,10 +323,10 @@ export async function montarEstaca(contenedor, { reducido = false, alPaso = () =
       a.malla.visible = a.o > 0.02
       a.malla.material.depthWrite = a.o > 0.9
       a.malla.material.emissive.set(a.br ? NARANJA : '#000')
-      a.malla.material.emissiveIntensity = a.br ? (reducido ? 0.25 : 0.22 + 0.13 * Math.sin(ahora / 350)) : 0
+      a.malla.material.emissiveIntensity = a.br ? (reducido ? 0.25 : 0.22 + 0.13 * Math.sin(tiempo / 350)) : 0
     }
     const enDato = p.c !== undefined
-    const s = reducido ? 0.6 : (Math.max(0, ahora - inicioPaso) / 3200) % 1
+    const s = reducido ? 0.6 : (Math.max(0, tiempo - inicioPaso) / 3200) % 1
     const tam = dist * 0.0055
     dato.visible = enDato
     estela.forEach((x) => (x.visible = enDato && !reducido))
@@ -331,30 +341,36 @@ export async function montarEstaca(contenedor, { reducido = false, alPaso = () =
     }
     ondas.forEach((o, i) => {
       o.visible = !!p.onda
-      const u = reducido ? 0.4 + i * 0.2 : (ahora / 1800 + i / 3) % 1
+      const u = reducido ? 0.4 + i * 0.2 : (tiempo / 1800 + i / 3) % 1
       o.scale.setScalar(60 + 420 * u)
       o.material.opacity = 1 - u
       o.quaternion.copy(camara.quaternion)
     })
     moverRotulos()
     renderer.render(escena, camara)
-    if (anda && ahora - inicioPaso > DURACION) ir(actual + 1)
-    if (visible) rid = requestAnimationFrame(cuadro)
+    if (anda && tiempo - inicioPaso > DURACION) ir(actual + 1)
+    if (visible && anda) rid = requestAnimationFrame(cuadro)
   }
 
   ir(0)
-  rid = requestAnimationFrame(cuadro)
+  pedirCuadro()
 
   return {
     pasos: PASOS,
-    ir: (i) => ir(i),
-    pausar: (v) => { anda = !v && !reducido; inicioPaso = performance.now() },
+    ir: (i) => { ir(i); pedirCuadro() },
+    pausar: (v) => {
+      anda = !v && !reducido
+      if (anda) pedirCuadro()
+      else { cancelAnimationFrame(rid); rid = 0 }
+    },
     visible: (v) => {
       visible = v
-      if (v && !rid) { ult = performance.now(); rid = requestAnimationFrame(cuadro) }
+      if (v) pedirCuadro()
+      else { cancelAnimationFrame(rid); rid = 0 }
     },
     destruir: () => {
       cancelAnimationFrame(rid)
+      destruido = true
       visible = false
       ro.disconnect()
       escena.traverse((o) => {
