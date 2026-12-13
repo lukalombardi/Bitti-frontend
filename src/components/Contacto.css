@@ -52,161 +52,142 @@
   color: var(--suave);
 }
 
-.formulario {
-  display: grid;
-  gap: 22px;
-  padding: clamp(24px, 4vw, 40px);
-  border-radius: 18px;
-  background: linear-gradient(145deg, rgba(240, 242, 232, .055), rgba(240, 242, 232, .015));
-  border: 1px solid var(--linea);
-  box-shadow: 0 24px 64px -42px rgba(0, 0, 0, .6);
+/* Columna izquierda: título, Agrobot y canales */
+.contacto-lateral .robot-escena {
+  height: 340px;
 }
 
-.campo {
-  display: grid;
-  gap: 8px;
+.contacto-lateral .robot {
+  margin-top: 24px;
+}
+
+/* El chat con Agrobot (reutiliza .ventana y .msj de Agrobot.css) */
+.contacto-chat {
+  display: flex;
+  flex-direction: column;
+}
+
+.contacto-chat .ventana-chat {
+  height: clamp(380px, 52vh, 480px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--navy-3) transparent;
+}
+
+/* Que los mensajes no se aplasten cuando la charla se hace larga */
+.contacto-chat .ventana-chat > * {
+  flex-shrink: 0;
+}
+
+.contacto-resumen ul {
   margin: 0;
   padding: 0;
-  border: 0;
-  min-width: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
 }
 
-.campo label,
-.campo legend {
-  font-size: var(--t-xs);
-  font-weight: 500;
-  padding: 0;
-  margin-bottom: 8px;
+.contacto-resumen li {
+  padding-left: 14px;
+  position: relative;
 }
 
-.campo label {
-  margin-bottom: 0;
+.contacto-resumen li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--lima);
 }
 
-.opcional {
-  color: var(--suave);
-  font-weight: 400;
+.contacto-respuestas:empty {
+  display: none;
 }
 
-.campo input:not([type='checkbox']),
-.campo textarea {
-  width: 100%;
-  min-height: 48px;
-  padding: 12px 14px;
-  border-radius: 8px;
-  border: 1px solid rgba(240, 242, 232, 0.15);
-  background: rgba(1, 19, 24, .35);
-  font-size: var(--t-s);
-  transition: border-color var(--dur-corta);
-}
-
-.campo textarea {
-  resize: vertical;
-}
-
-.campo input::placeholder {
-  color: rgba(240, 242, 232, 0.4);
-}
-
-.campo input:hover,
-.campo textarea:hover {
-  border-color: rgba(240, 242, 232, 0.35);
-}
-
-.campo input:focus-visible,
-.campo textarea:focus-visible {
-  outline: 2px solid var(--lima-clara);
-  outline-offset: 0;
-  border-color: transparent;
-}
-
-.campo input[aria-invalid='true'] {
-  border-color: var(--naranja);
-}
-
-.campo-error {
-  font-size: var(--t-xs);
-  color: #f3a56b;
-}
-
-.chips {
+.contacto-opciones {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
+  padding: 0 clamp(12px, 3vw, 24px) 12px;
+  animation: aparecer var(--dur-media) var(--ease-salida);
 }
 
-.chip {
-  position: relative;
-  cursor: pointer;
-}
-
-.chip input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
-  margin: 0;
-  cursor: pointer;
-}
-
-.chip span {
-  display: inline-flex;
-  align-items: center;
+.contacto-opcion {
   min-height: 40px;
-  padding: 0 14px;
+  padding: 0 16px;
   border-radius: 999px;
-  border: 1px solid rgba(240, 242, 232, 0.2);
+  border: 1px solid rgba(201, 246, 107, 0.35);
+  background: transparent;
+  color: var(--hueso);
   font-size: var(--t-xs);
+  cursor: pointer;
   transition: background-color var(--dur-corta), color var(--dur-corta), border-color var(--dur-corta);
 }
 
-.chip input:checked + span {
+.contacto-opcion:hover {
+  border-color: var(--lima-clara);
+}
+
+.contacto-opcion[aria-pressed='true'],
+.contacto-opcion.principal {
   background: var(--lima-clara);
   border-color: var(--lima-clara);
   color: var(--navy);
+  font-weight: 500;
 }
 
-.chip input:focus-visible + span {
+.contacto-opcion:focus-visible,
+.contacto-input input:focus-visible,
+.contacto-input .ventana-enviar:focus-visible {
   outline: 2px solid var(--lima-clara);
   outline-offset: 2px;
 }
 
-.formulario-enviar {
-  justify-self: stretch;
-  justify-content: space-between;
-  min-height: 54px;
-  margin-top: 3px;
+.contacto-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--hueso);
+  font-size: var(--t-s);
 }
 
-.formulario-enviar::after {
-  content: '↗';
-  font-size: 1.4rem;
-  transition: transform var(--dur-media) var(--ease-salida);
+.contacto-input input::placeholder {
+  color: rgba(240, 242, 232, 0.4);
 }
 
-.formulario-enviar:hover::after {
-  transform: translate(2px, -2px);
+.contacto-input input:focus-visible {
+  outline: none;
 }
 
-.contacto-listo {
-  display: grid;
-  gap: 14px;
-  justify-items: start;
-  padding: clamp(24px, 4vw, 40px);
-  border-radius: var(--r-l);
-  background: var(--navy-2);
-  border: 1px solid var(--linea);
+.contacto-input:focus-within {
+  border-color: rgba(201, 246, 107, 0.5);
 }
 
-.contacto-listo h3 {
-  font-size: var(--t-xl);
+.contacto-input input:disabled {
+  cursor: default;
 }
 
-.contacto-listo p {
-  color: var(--suave);
+.contacto-input .ventana-enviar {
+  flex: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.contacto-input .ventana-enviar:disabled {
+  cursor: default;
+  opacity: 0.5;
 }
 
 @media (max-width: 860px) {
   .contacto-grilla {
     grid-template-columns: 1fr;
+  }
+  .contacto-lateral .robot-escena {
+    height: 200px;
   }
 }

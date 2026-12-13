@@ -10,7 +10,38 @@
   border-top: 1px solid rgba(11, 29, 51, 0.15);
 }
 
+.faq-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.faq-lateral .bajada {
+  margin-bottom: 8px;
+}
+
+.faq-lateral .robot-escena {
+  height: 360px;
+}
+
+/* El robot sobre fondo claro */
+.faq .robot-escena::before,
+.faq .robot-escena::after {
+  border-color: rgba(47, 158, 107, 0.22);
+}
+
+.faq .robot-estado {
+  color: var(--navy);
+  background: rgba(255, 255, 255, 0.6);
+  border-color: rgba(11, 29, 51, 0.15);
+}
+
+.faq .robot-estado::before {
+  background: var(--verde);
+}
+
 .faq-lista {
+  align-self: start;
   border-top: 1px solid #9da995;
 }
 
@@ -90,6 +121,9 @@
 @media (max-width: 860px) {
   .faq-grilla {
     grid-template-columns: 1fr;
+  }
+  .faq-lateral .robot-escena {
+    height: 200px;
   }
   .faq-item p {
     padding-right: 0;
