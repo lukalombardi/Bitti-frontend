@@ -38,7 +38,7 @@ class SinRomper extends Component {
   }
 }
 
-export default function AgrobotRobot({ modo, reducido }) {
+export default function AgrobotRobot({ modo, reducido, saludar = 0 }) {
   const caja = useRef(null)
   const [cerca, setCerca] = useState(false) // se monta recién cuando la sección se acerca
   const [visible, setVisible] = useState(false)
@@ -48,6 +48,11 @@ export default function AgrobotRobot({ modo, reducido }) {
   const [conMouse] = useState(() => window.matchMedia('(pointer: fine)').matches)
   const saludoHecho = useRef(false)
   const usarRespaldo = useCallback(() => setWebgl(false), [])
+
+  // Quien lo usa puede pedirle un saludo cambiando el número de `saludar`
+  useEffect(() => {
+    if (saludar > 0) setSaludo((n) => n + 1)
+  }, [saludar])
 
   useEffect(() => {
     const el = caja.current

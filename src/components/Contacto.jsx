@@ -1,58 +1,234 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { enviarConsulta } from '../services/api.js'
 import { CONTACTO } from '../data/contenido.js'
+import AgrobotRobot from './agrobot3d/AgrobotRobot.jsx'
+import { useReducedMotion } from '../hooks/useReducedMotion.js'
 import './Contacto.css'
 
 const INTERESES = ['Estaca de humedad', 'Collar para ganado', 'Gestión de campañas', 'Agrobot']
-
 const VACIO = { nombre: '', contacto: '', zona: '', mensaje: '', interes: [] }
+const TIPEO = 750 // ms que Agrobot "escribe" antes de cada mensaje
 
-function validar(campo, valor) {
-  if (campo === 'nombre' && !valor.trim()) return 'Escribí tu nombre para saber cómo llamarte.'
-  if (campo === 'contacto') {
-    const v = valor.trim()
-    if (!v) return 'Dejanos un email o un WhatsApp para responderte.'
-    const esEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
-    const esTel = /^[+\d][\d\s-]{7,}$/.test(v)
-    if (!esEmail && !esTel) return 'Revisá el dato: tiene que ser un email o un número con código de área.'
-  }
+function validarContacto(valor) {
+  const v = valor.trim()
+  if (!v) return 'Necesito un email o un WhatsApp para que el equipo te responda.'
+  const esEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+  const esTel = /^[+\d][\d\s-]{7,}$/.test(v)
+  if (!esEmail && !esTel) return 'Mmm, eso no parece un email ni un número. Probá de nuevo (si es WhatsApp, con código de área).'
   return ''
 }
 
-export default function Contacto() {
-  const [datos, setDatos] = useState(VACIO)
-  const [errores, setErrores] = useState({})
-  const [estado, setEstado] = useState('editando') // editando | enviando | enviado | error
+// Pasos de la charla. Cada uno define qué pregunta Agrobot y cómo responde el usuario.
+const PASOS = {
+  nombre: { pregunta: () => '¿Cómo te llamás?', tipo: 'texto', placeholder: 'Tu nombre', autoComplete: 'given-name' },
+  contacto: {
+    pregunta: (d) => `Un gusto, ${d.nombre}. ¿Dónde te escribimos? Dejame un email o un WhatsApp.`,
+    tipo: 'texto',
+    placeholder: 'Email o WhatsApp',
+    autoComplete: 'email',
+  },
+  zona: {
+    pregunta: () => '¿En qué localidad está tu campo?',
+    tipo: 'texto',
+    placeholder: 'Ej.: Pergamino, Buenos Aires',
+    saltar: 'Prefiero no decir',
+  },
+  interes: { pregunta: () => '¿Qué te interesa de BITTI? Podés elegir varias.', tipo: 'opciones' },
+  mensaje: {
+    pregunta: () => '¿Querés contarme algo más de tu campo? Qué producís, cuántas hectáreas, lo que quieras.',
+    tipo: 'texto',
+    placeholder: 'Contame de tu campo',
+    saltar: 'No, eso es todo',
+  },
+  confirmar: { tipo: 'confirmar' },
+  enviando: { tipo: 'ninguno' },
+  listo: { tipo: 'reiniciar' },
+  error: { tipo: 'reintentar' },
+}
+const ORDEN = ['nombre', 'contacto', 'zona', 'interes', 'mensaje', 'confirmar']
 
-  const cambiar = (campo) => (e) => {
-    const valor = e.target.value
-    setDatos((d) => ({ ...d, [campo]: valor }))
-    if (errores[campo] && !validar(campo, valor)) setErrores((er) => ({ ...er, [campo]: '' }))
+function resumen(d) {
+  return [
+    `Nombre: ${d.nombre}`,
+    `Contacto: ${d.contacto}`,
+    d.zona && `Campo en: ${d.zona}`,
+    d.interes.length > 0 && `Le interesa: ${d.interes.join(', ')}`,
+    d.mensaje && `Comentario: ${d.mensaje}`,
+  ].filter(Boolean)
+}
+
+export default function Contacto() {
+  const reducido = useReducedMotion()
+  const [mensajes, setMensajes] = useState([])
+  const [escribiendo, setEscribiendo] = useState(false) // Agrobot tipeando
+  const [paso, setPaso] = useState(null) // null mientras habla
+  const [texto, setTexto] = useState('')
+  const [elegidos, setElegidos] = useState([])
+  const [hablando, setHablando] = useState(false)
+  const [saludar, setSaludar] = useState(0)
+  const datos = useRef(VACIO)
+  const timers = useRef([])
+  const chatRef = useRef(null)
+  const inputRef = useRef(null)
+  const ventanaRef = useRef(null)
+  const empezo = useRef(false)
+  const idMsj = useRef(0)
+
+  const agregar = (de, contenido) => setMensajes((m) => [...m, { id: ++idMsj.current, de, contenido }])
+
+  // Agrobot dice una o más líneas, de a una con "escribiendo…" entre medio, y después pasa al paso indicado.
+  const decir = useCallback(
+    (lineas, siguiente) => {
+      setPaso(null)
+      const espera = reducido ? 0 : TIPEO
+      let t = 0
+      lineas.forEach((linea, i) => {
+        timers.current.push(setTimeout(() => setEscribiendo(true), t))
+        t += espera + (i === 0 ? 0 : Math.min(600, String(linea).length * 8))
+        timers.current.push(
+          setTimeout(() => {
+            setEscribiendo(false)
+            agregar('bot', linea)
+            setHablando(true)
+          }, t),
+        )
+        t += reducido ? 0 : 250
+      })
+      timers.current.push(setTimeout(() => setHablando(false), t + 1200))
+      timers.current.push(setTimeout(() => setPaso(siguiente), t))
+    },
+    [reducido],
+  )
+
+  const preguntar = (nombrePaso) => {
+    const p = PASOS[nombrePaso]
+    decir([p.pregunta(datos.current)], nombrePaso)
   }
 
-  const alSalir = (campo) => () => setErrores((er) => ({ ...er, [campo]: validar(campo, datos[campo]) }))
+  const empezar = useCallback(() => {
+    datos.current = VACIO
+    setMensajes([])
+    setElegidos([])
+    setTexto('')
+    decir(['Hola, soy Agrobot. Te hago unas preguntas rápidas para sumarte a las primeras pruebas de BITTI.', PASOS.nombre.pregunta()], 'nombre')
+  }, [decir])
 
-  const alternarInteres = (i) =>
-    setDatos((d) => ({ ...d, interes: d.interes.includes(i) ? d.interes.filter((x) => x !== i) : [...d.interes, i] }))
+  // Arranca la charla cuando la sección entra en pantalla
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && !empezo.current) {
+          empezo.current = true
+          empezar()
+        }
+      },
+      { threshold: 0.35 },
+    )
+    obs.observe(ventanaRef.current)
+    const lista = timers.current
+    return () => {
+      obs.disconnect()
+      lista.forEach(clearTimeout)
+    }
+  }, [empezar])
 
-  async function enviar(e) {
+  // Siempre muestra el último mensaje (sin mover la página)
+  useEffect(() => {
+    const el = chatRef.current
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: reducido ? 'auto' : 'smooth' })
+  }, [mensajes, escribiendo, paso, reducido])
+
+  // Cuando le toca al usuario escribir, el foco va al campo (solo si ya estaba interactuando)
+  useEffect(() => {
+    if (PASOS[paso]?.tipo === 'texto' && mensajes.some((m) => m.de === 'usuario')) inputRef.current?.focus({ preventScroll: true })
+  }, [paso, mensajes])
+
+  function siguienteDe(actual) {
+    return ORDEN[ORDEN.indexOf(actual) + 1]
+  }
+
+  function avanzar(actual) {
+    const sig = siguienteDe(actual)
+    if (sig === 'confirmar') {
+      decir([
+        'Perfecto, esto es lo que le paso al equipo:',
+        { tipo: 'resumen', lineas: resumen(datos.current) },
+        '¿Lo envío?',
+      ], 'confirmar')
+    } else {
+      preguntar(sig)
+    }
+  }
+
+  function responderTexto(e) {
     e.preventDefault()
-    const nuevos = { nombre: validar('nombre', datos.nombre), contacto: validar('contacto', datos.contacto) }
-    setErrores(nuevos)
-    const primero = Object.keys(nuevos).find((k) => nuevos[k])
-    if (primero) {
-      document.getElementById(`c-${primero}`)?.focus()
+    const valor = texto.trim()
+    const actual = paso
+    if (!valor) {
+      if (actual === 'nombre') return decir(['Decime aunque sea cómo te llamo.'], 'nombre')
+      if (actual === 'contacto') return decir([validarContacto('')], 'contacto')
       return
     }
-    setEstado('enviando')
+    agregar('usuario', valor)
+    setTexto('')
+    if (actual === 'contacto') {
+      const error = validarContacto(valor)
+      if (error) return decir([error], 'contacto')
+    }
+    datos.current = { ...datos.current, [actual]: valor }
+    avanzar(actual)
+  }
+
+  function saltear() {
+    agregar('usuario', PASOS[paso].saltar)
+    setTexto('')
+    avanzar(paso)
+  }
+
+  function confirmarIntereses() {
+    agregar('usuario', elegidos.length ? elegidos.join(', ') : 'Todavía no sé, quiero conocer más')
+    datos.current = { ...datos.current, interes: elegidos }
+    avanzar('interes')
+  }
+
+  async function enviar() {
+    agregar('usuario', 'Sí, envialo')
+    setPaso('enviando')
+    setEscribiendo(true)
     try {
-      await enviarConsulta(datos)
-      setEstado('enviado')
-      setDatos(VACIO)
+      await enviarConsulta(datos.current)
+      setEscribiendo(false)
+      setSaludar((n) => n + 1)
+      decir([
+        `¡Listo, ${datos.current.nombre}! Ya le pasé tu consulta al equipo.`,
+        'Te escriben en los próximos días al dato que me dejaste. Gracias por sumarte.',
+      ], 'listo')
     } catch {
-      setEstado('error')
+      setEscribiendo(false)
+      decir(['Uy, no pude enviarlo porque falló la conexión. ¿Probamos de nuevo en un ratito?'], 'error')
     }
   }
+
+  function corregir() {
+    agregar('usuario', 'Quiero corregir algo')
+    datos.current = VACIO
+    setElegidos([])
+    decir(['Dale, arrancamos de nuevo.', PASOS.nombre.pregunta()], 'nombre')
+  }
+
+  const actual = PASOS[paso]
+  const modoRobot =
+    paso === 'listo'
+      ? 'contento'
+      : paso === 'error'
+        ? 'alerta'
+        : escribiendo
+          ? 'pensando'
+          : hablando
+            ? 'hablando'
+            : texto
+              ? 'escuchando'
+              : 'reposo'
 
   const linkWhatsapp = CONTACTO.whatsapp ? `https://wa.me/${CONTACTO.whatsapp}` : null
   const linkEmail = CONTACTO.email ? `mailto:${CONTACTO.email}` : null
@@ -60,11 +236,10 @@ export default function Contacto() {
   return (
     <section id="contacto" className="seccion contacto">
       <div className="contenedor contacto-grilla">
-        <div>
+        <div className="contacto-lateral">
           <h2 className="titulo">Sumá tu campo a las primeras pruebas.</h2>
-          <p className="bajada">
-            Contanos qué producís y dónde. Te escribimos para ver cómo encaja BITTI en tu campo.
-          </p>
+          <p className="bajada">Charlá con Agrobot: te hace unas preguntas y le pasa tus datos al equipo.</p>
+          <AgrobotRobot modo={modoRobot} reducido={reducido} saludar={saludar} />
           <ul className="contacto-canales">
             <li>
               {linkWhatsapp ? <a href={linkWhatsapp}>{CONTACTO.whatsappVisible}</a> : <span>{CONTACTO.whatsappVisible}</span>}
@@ -73,83 +248,105 @@ export default function Contacto() {
           </ul>
         </div>
 
-        {estado === 'enviado' ? (
-          <div className="contacto-listo" role="status">
-            <h3>Recibimos tu consulta.</h3>
-            <p>Te escribimos en los próximos días al dato que nos dejaste.</p>
-            <button className="boton boton-secundario" onClick={() => setEstado('editando')}>
-              Enviar otra consulta
-            </button>
+        <div className="ventana contacto-chat" ref={ventanaRef}>
+          <div className="ventana-barra">
+            <span className="ventana-titulo">
+              <span className="ventana-avatar" aria-hidden="true" />
+              Agrobot
+            </span>
+            <span className="ventana-campo">En línea</span>
           </div>
-        ) : (
-          <form className="formulario" onSubmit={enviar} noValidate>
-            <div className="campo">
-              <label htmlFor="c-nombre">Nombre</label>
-              <input
-                id="c-nombre"
-                autoComplete="name"
-                value={datos.nombre}
-                onChange={cambiar('nombre')}
-                onBlur={alSalir('nombre')}
-                aria-invalid={Boolean(errores.nombre)}
-                aria-describedby={errores.nombre ? 'e-nombre' : undefined}
-              />
-              {errores.nombre && <p id="e-nombre" className="campo-error">{errores.nombre}</p>}
-            </div>
 
-            <div className="campo">
-              <label htmlFor="c-contacto">Email o WhatsApp</label>
-              <input
-                id="c-contacto"
-                autoComplete="email"
-                value={datos.contacto}
-                onChange={cambiar('contacto')}
-                onBlur={alSalir('contacto')}
-                aria-invalid={Boolean(errores.contacto)}
-                aria-describedby={errores.contacto ? 'e-contacto' : undefined}
-              />
-              {errores.contacto && <p id="e-contacto" className="campo-error">{errores.contacto}</p>}
-            </div>
-
-            <div className="campo">
-              <label htmlFor="c-zona">
-                Localidad del campo <span className="opcional">(opcional)</span>
-              </label>
-              <input id="c-zona" placeholder="Ej.: Pergamino, Buenos Aires" value={datos.zona} onChange={cambiar('zona')} />
-            </div>
-
-            <fieldset className="campo">
-              <legend>
-                Qué te interesa <span className="opcional">(opcional)</span>
-              </legend>
-              <div className="chips">
-                {INTERESES.map((i) => (
-                  <label key={i} className="chip">
-                    <input type="checkbox" checked={datos.interes.includes(i)} onChange={() => alternarInteres(i)} />
-                    <span>{i}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <div className="campo">
-              <label htmlFor="c-mensaje">
-                Contanos de tu campo <span className="opcional">(opcional)</span>
-              </label>
-              <textarea id="c-mensaje" rows="4" value={datos.mensaje} onChange={cambiar('mensaje')} />
-            </div>
-
-            {estado === 'error' && (
-              <p className="campo-error" role="alert">
-                No pudimos enviar la consulta porque falló la conexión. Probá de nuevo en unos minutos.
+          <div className="ventana-chat" ref={chatRef} role="log" aria-live="polite" aria-label="Charla con Agrobot">
+            {mensajes.map((m) =>
+              typeof m.contenido === 'object' ? (
+                <div key={m.id} className="msj msj-bot contacto-resumen">
+                  <ul>{m.contenido.lineas.map((l) => <li key={l}>{l}</li>)}</ul>
+                </div>
+              ) : (
+                <p key={m.id} className={`msj ${m.de === 'bot' ? 'msj-bot' : 'msj-usuario'}`}>
+                  {m.contenido}
+                </p>
+              ),
+            )}
+            {escribiendo && (
+              <p className="msj msj-bot pensando" aria-label="Agrobot está escribiendo">
+                <span />
+                <span />
+                <span />
               </p>
             )}
+          </div>
 
-            <button className="boton formulario-enviar" type="submit" disabled={estado === 'enviando'}>
-              {estado === 'enviando' ? 'Enviando consulta…' : 'Enviar consulta'}
+          <div className="contacto-respuestas">
+            {actual?.saltar && (
+              <div className="contacto-opciones">
+                <button type="button" className="contacto-opcion" onClick={saltear}>{actual.saltar}</button>
+              </div>
+            )}
+
+            {actual?.tipo === 'opciones' && (
+              <div className="contacto-opciones" role="group" aria-label="Qué te interesa">
+                {INTERESES.map((i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    className="contacto-opcion"
+                    aria-pressed={elegidos.includes(i)}
+                    onClick={() => setElegidos((e) => (e.includes(i) ? e.filter((x) => x !== i) : [...e, i]))}
+                  >
+                    {i}
+                  </button>
+                ))}
+                <button type="button" className="contacto-opcion principal" onClick={confirmarIntereses}>
+                  {elegidos.length ? 'Listo' : 'Todavía no sé'}
+                </button>
+              </div>
+            )}
+
+            {actual?.tipo === 'confirmar' && (
+              <div className="contacto-opciones">
+                <button type="button" className="contacto-opcion principal" onClick={enviar}>Sí, envialo ↗</button>
+                <button type="button" className="contacto-opcion" onClick={corregir}>Quiero corregir algo</button>
+              </div>
+            )}
+
+            {actual?.tipo === 'reintentar' && (
+              <div className="contacto-opciones">
+                <button type="button" className="contacto-opcion principal" onClick={enviar}>Probar de nuevo</button>
+              </div>
+            )}
+
+            {actual?.tipo === 'reiniciar' && (
+              <div className="contacto-opciones">
+                <button type="button" className="contacto-opcion" onClick={empezar}>Enviar otra consulta</button>
+              </div>
+            )}
+          </div>
+
+          <form className="ventana-input contacto-input" onSubmit={responderTexto}>
+            <label htmlFor="contacto-texto" className="solo-lectores">Tu respuesta</label>
+            <input
+              id="contacto-texto"
+              ref={inputRef}
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              placeholder={actual?.tipo === 'texto' ? actual.placeholder : 'Elegí una opción de arriba'}
+              autoComplete={actual?.autoComplete ?? 'off'}
+              disabled={actual?.tipo !== 'texto'}
+            />
+            <button
+              type="submit"
+              className={`ventana-enviar ${texto.trim() ? 'activo' : ''}`}
+              disabled={actual?.tipo !== 'texto'}
+              aria-label="Enviar respuesta"
+            >
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <path d="M10 16V4M4.5 9.5 10 4l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </button>
           </form>
-        )}
+        </div>
       </div>
     </section>
   )
