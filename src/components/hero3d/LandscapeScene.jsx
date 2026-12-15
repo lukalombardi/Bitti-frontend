@@ -2,11 +2,11 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
-const LIME = '#d2f38b'
-const STATION = [0.65, 2.03, -0.35]
-const SENSORS = [[-1.65, 0.59, -1.18], [-1.65, 0.59, 1.05], [2.1, 0.59, 1.16]]
-const TREES = [[-2.98, -2.02, 1.1], [-2.94, -1.38, .85], [-3.04, -.7, 1.03], [-2.98, .05, .8], [-2.95, .8, .92], [-2.99, 1.55, .77], [-2.1, -2.35, .9], [-1.37, -2.38, 1.04], [1.25, -2.3, .8], [2.0, -2.3, .93], [2.8, -2.2, 1.05]]
-const HERD = [[1.5, .55, .1], [2.25, .4, -.5], [1.7, 1.3, .8], [2.5, 1.25, -.4], [2.0, 1.9, -.1]]
+export const LIME = '#d2f38b'
+export const STATION = [0.65, 2.03, -0.35]
+export const SENSORS = [[-1.65, 0.59, -1.18], [-1.65, 0.59, 1.05], [2.1, 0.59, 1.16]]
+export const TREES = [[-2.98, -2.02, 1.1], [-2.94, -1.38, .85], [-3.04, -.7, 1.03], [-2.98, .05, .8], [-2.95, .8, .92], [-2.99, 1.55, .77], [-2.1, -2.35, .9], [-1.37, -2.38, 1.04], [1.25, -2.3, .8], [2.0, -2.3, .93], [2.8, -2.2, 1.05]]
+export const HERD = [[1.5, .55, .1], [2.25, .4, -.5], [1.7, 1.3, .8], [2.5, 1.25, -.4], [2.0, 1.9, -.1]]
 
 export default function LandscapeScene({ active, mode, onContextLost }) {
   return (
@@ -105,7 +105,7 @@ function Scene({ active, mode, onContextLost }) {
   )
 }
 
-function Box({ position, size, color, rotation, ...props }) {
+export function Box({ position, size, color, rotation, ...props }) {
   return <mesh position={position} rotation={rotation} castShadow receiveShadow {...props}><boxGeometry args={size} /><meshStandardMaterial color={color} roughness={.8} /></mesh>
 }
 
@@ -133,7 +133,7 @@ function Slab({ width, depth, height, y, color, radius = .18 }) {
   return <mesh geometry={geometry} position={[0, y, 0]} receiveShadow castShadow><meshStandardMaterial color={color} roughness={.96} /></mesh>
 }
 
-function Terrain() {
+export function Terrain() {
   return (
     <>
       <Slab width={6.6} depth={5.3} height={.54} y={-.53} color="#65523f" />
@@ -150,7 +150,7 @@ function Terrain() {
   )
 }
 
-function Field({ x, z, width = 2.3, depth = 1.8, color, crop }) {
+export function Field({ x, z, width = 2.3, depth = 1.8, color, crop }) {
   const rows = Math.floor(width / .17)
   const mesh = useRef(null)
   useLayoutEffect(() => {
@@ -172,7 +172,7 @@ function Field({ x, z, width = 2.3, depth = 1.8, color, crop }) {
   )
 }
 
-function Tree({ x, z, scale = 1, alternate }) {
+export function Tree({ x, z, scale = 1, alternate }) {
   return (
     <group position={[x, .08, z]} scale={scale}>
       <mesh position={[0, .34, 0]} castShadow><cylinderGeometry args={[.045, .07, .66, 6]} /><meshStandardMaterial color="#8a7050" /></mesh>
@@ -182,7 +182,7 @@ function Tree({ x, z, scale = 1, alternate }) {
   )
 }
 
-function Barn() {
+export function Barn() {
   return (
     <group position={[.15, .1, -1.4]}>
       <Box position={[0, .33, 0]} size={[1.05, .66, .92]} color="#eee8cc" />
@@ -198,7 +198,7 @@ function Barn() {
   )
 }
 
-function Pond() {
+export function Pond() {
   return (
     <group position={[2.2, .08, -1.37]}>
       <mesh rotation-x={-Math.PI / 2} scale={[1, .68, 1]} receiveShadow><circleGeometry args={[.77, 32]} /><meshStandardMaterial color="#b1b287" /></mesh>
@@ -209,7 +209,7 @@ function Pond() {
   )
 }
 
-function Fence() {
+export function Fence() {
   return (
     <group>
       {[1.05, 1.55, 2.05, 2.55, 3.04].map((x) => <Box key={x} position={[x, .25, 2.28]} size={[.045, .37, .045]} color="#ddd9b6" />)}
@@ -219,7 +219,7 @@ function Fence() {
   )
 }
 
-function Cow({ x, z, rotation, index, active, highlighted }) {
+export function Cow({ x, z, rotation, index, active, highlighted }) {
   const group = useRef(null)
   const time = useRef(index * 1.4)
   useFrame((_, delta) => {
@@ -240,7 +240,7 @@ function Cow({ x, z, rotation, index, active, highlighted }) {
   )
 }
 
-function Sensor({ position, highlighted }) {
+export function Sensor({ position, highlighted }) {
   return (
     <group position={position}>
       <mesh position={[0, -.2, 0]} castShadow><cylinderGeometry args={[.027, .038, .43, 8]} /><meshStandardMaterial color="#e3e6d1" metalness={.25} roughness={.4} /></mesh>
@@ -251,7 +251,7 @@ function Sensor({ position, highlighted }) {
   )
 }
 
-function Tower({ active, highlighted }) {
+export function Tower({ active, highlighted }) {
   const rings = useRef([])
   const time = useRef(0)
   useFrame((_, delta) => {
@@ -276,7 +276,7 @@ function Tower({ active, highlighted }) {
   )
 }
 
-function Signal({ from, index, active, highlighted }) {
+export function Signal({ from, index, active, highlighted }) {
   const particle = useRef(null)
   const time = useRef(index * .7)
   const curve = useMemo(() => new THREE.QuadraticBezierCurve3(new THREE.Vector3(...from), new THREE.Vector3((from[0] + STATION[0]) / 2, 2.7, (from[2] + STATION[2]) / 2), new THREE.Vector3(...STATION)), [from])
