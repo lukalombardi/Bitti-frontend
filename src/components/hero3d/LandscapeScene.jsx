@@ -1,12 +1,10 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { HERD, LIME, SENSORS, STATION, TREES } from './constants.js'
+import { CowPin, HerdFocus, NetFocus, SoilFocus } from './ModeFocus.jsx'
 
-export const LIME = '#d2f38b'
-export const STATION = [0.65, 2.03, -0.35]
-export const SENSORS = [[-1.65, 0.59, -1.18], [-1.65, 0.59, 1.05], [2.1, 0.59, 1.16]]
-export const TREES = [[-2.98, -2.02, 1.1], [-2.94, -1.38, .85], [-3.04, -.7, 1.03], [-2.98, .05, .8], [-2.95, .8, .92], [-2.99, 1.55, .77], [-2.1, -2.35, .9], [-1.37, -2.38, 1.04], [1.25, -2.3, .8], [2.0, -2.3, .93], [2.8, -2.2, 1.05]]
-export const HERD = [[1.5, .55, .1], [2.25, .4, -.5], [1.7, 1.3, .8], [2.5, 1.25, -.4], [2.0, 1.9, -.1]]
+export { HERD, LIME, SENSORS, STATION, TREES }
 
 export default function LandscapeScene({ active, mode, onContextLost }) {
   return (
@@ -15,6 +13,7 @@ export default function LandscapeScene({ active, mode, onContextLost }) {
       camera={{ position: [8, 7.1, 9], zoom: 60, near: .1, far: 60 }}
       dpr={[1, 1.5]}
       shadows={{ type: THREE.PCFSoftShadowMap }}
+      flat
       frameloop={active ? 'always' : 'demand'}
       gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
     >
@@ -71,34 +70,37 @@ function Scene({ active, mode, onContextLost }) {
 
   return (
     <>
-      <ambientLight intensity={1.15} />
-      <hemisphereLight args={['#dcefcf', '#594d35', 1.5]} />
+      <ambientLight intensity={.32} />
+      <hemisphereLight args={['#e4f2d6', '#3a3326', .75]} />
       <directionalLight
-        position={[-3, 8, 3]} intensity={3.2} color="#ffeed3" castShadow
+        position={[-3, 8, 3]} intensity={2.1} color="#fff1da" castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-5} shadow-camera-right={5}
         shadow-camera-top={5} shadow-camera-bottom={-5}
         shadow-normalBias={.03} shadow-bias={-.0001}
       />
-      <directionalLight position={[5, 3, -5]} color="#b2d7ed" intensity={1.2} />
+      <directionalLight position={[5, 3, -5]} color="#a9cfe6" intensity={.45} />
       <group ref={world}>
         <Terrain />
         <Field x={-1.65} z={-1.18} color="#72974a" crop="#a4c867" />
         <Field x={-1.65} z={1.05} color="#537940" crop="#88b757" />
         <Field x={.15} z={1.23} width={.9} depth={1.86} color="#aaa35e" crop="#d2c574" />
-        <Box position={[1.97, .085, 1.15]} size={[2.12, .08, 2.12]} color={mode === 'rodeo' ? '#729b58' : '#638a4c'} />
+        <Box position={[1.97, .085, 1.15]} size={[2.12, .08, 2.12]} color={mode === 'rodeo' ? '#46703c' : '#638a4c'} />
         <Fence />
         <Pond />
         <Barn />
         {TREES.map(([x, z, scale], i) => <Tree key={i} x={x} z={z} scale={scale} alternate={i % 3 === 0} />)}
-        {HERD.map(([x, z, rotation], i) => <Cow key={i} x={x} z={z} rotation={rotation} index={i} active={active} highlighted={mode === 'rodeo'} />)}
+        {HERD.map(([x, z, rotation], i) => <Cow key={i} x={x} z={z} rotation={rotation} index={i} active={active} highlighted={mode === 'rodeo'} pin />)}
         <Tower active={active} highlighted={mode === 'red'} />
         {SENSORS.map((position, i) => (
           <group key={i}>
             <Sensor position={position} highlighted={mode === 'suelo' && i < 2} />
-            <Signal from={position} index={i} active={active} highlighted={mode === 'red' || (mode === 'suelo' && i < 2) || (mode === 'rodeo' && i === 2)} />
+            <Signal from={position} index={i} active={active} highlighted={mode === 'red' || (mode === 'suelo' && i < 2) || (mode === 'rodeo' && i === 2)} burst={mode === 'red'} />
           </group>
         ))}
+        <SoilFocus on={mode === 'suelo'} active={active} />
+        <HerdFocus on={mode === 'rodeo'} active={active} />
+        <NetFocus on={mode === 'red'} active={active} />
         <Survey active={active} mode={mode} />
       </group>
     </>
@@ -219,7 +221,8 @@ export function Fence() {
   )
 }
 
-export function Cow({ x, z, rotation, index, active, highlighted }) {
+/** `pin` adds the floating location marker shown while the cow is highlighted. */
+export function Cow({ x, z, rotation, index, active, highlighted, pin = false }) {
   const group = useRef(null)
   const time = useRef(index * 1.4)
   useFrame((_, delta) => {
@@ -236,6 +239,7 @@ export function Cow({ x, z, rotation, index, active, highlighted }) {
       {[-.065, .065].flatMap((a) => [-.115, .115].map((b) => <Box key={`${a}-${b}`} position={[a, .07, b]} size={[.035, .14, .04]} color="#746f58" />))}
       <Box position={[0, .27, .15]} size={[.21, .055, .05]} color={highlighted ? LIME : '#92b46b'} />
       {highlighted && <mesh position={[0, .012, 0]} rotation-x={-Math.PI / 2}><ringGeometry args={[.29, .3, 32]} /><meshBasicMaterial color={LIME} transparent opacity={.7} /></mesh>}
+      {pin && <CowPin on={highlighted} active={active} index={index} />}
     </group>
   )
 }
@@ -276,21 +280,31 @@ export function Tower({ active, highlighted }) {
   )
 }
 
-export function Signal({ from, index, active, highlighted }) {
-  const particle = useRef(null)
+/** `burst` sends a stream of packets (and a brighter line) instead of a single one. */
+export function Signal({ from, index, active, highlighted, burst = false }) {
+  const particles = useRef([])
   const time = useRef(index * .7)
   const curve = useMemo(() => new THREE.QuadraticBezierCurve3(new THREE.Vector3(...from), new THREE.Vector3((from[0] + STATION[0]) / 2, 2.7, (from[2] + STATION[2]) / 2), new THREE.Vector3(...STATION)), [from])
   const geometry = useMemo(() => new THREE.BufferGeometry().setFromPoints(curve.getPoints(40)), [curve])
   useEffect(() => () => geometry.dispose(), [geometry])
+  const count = burst ? 3 : 1
+  const place = () => particles.current.forEach((particle, k) => {
+    if (particle) curve.getPoint((time.current * (burst ? .4 : .25) + k / count) % 1, particle.position)
+  })
+  useLayoutEffect(place)
   useFrame((_, delta) => {
     if (!active) return
     time.current += Math.min(delta, .05)
-    curve.getPoint((time.current * .25) % 1, particle.current.position)
+    place()
   })
   return (
     <>
-      <line geometry={geometry}><lineBasicMaterial color={LIME} transparent opacity={highlighted ? .44 : .08} /></line>
-      <mesh ref={particle} position={from} visible={highlighted}><sphereGeometry args={[.045, 10, 8]} /><meshBasicMaterial color="#e1ffad" /></mesh>
+      <line geometry={geometry}><lineBasicMaterial color={LIME} transparent opacity={burst ? .75 : highlighted ? .44 : .08} /></line>
+      {Array.from({ length: 3 }, (_, k) => (
+        <mesh key={k} ref={(node) => { particles.current[k] = node }} position={from} visible={highlighted && k < count}>
+          <sphereGeometry args={[burst ? .055 : .045, 10, 8]} /><meshBasicMaterial color="#e1ffad" />
+        </mesh>
+      ))}
     </>
   )
 }

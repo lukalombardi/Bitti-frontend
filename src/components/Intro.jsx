@@ -46,9 +46,12 @@ export default function Intro() {
           <div className="intro-lectura" key={modo} aria-live="polite" aria-atomic="true">
             <div className="intro-lectura-icono"><Icono nombre={vista.icono} /></div>
             <div><p className="intro-lectura-etiqueta">{vista.etiqueta}</p><p className="intro-lectura-valor">{vista.valor} <span>{vista.unidad}</span></p><p className="intro-lectura-detalle">{vista.detalle}</p></div>
-            {modo === 'suelo' && <svg className="intro-sparkline" viewBox="0 0 76 36" width="76" height="36" aria-hidden="true"><path d="M1 31 12 24 22 27 33 14 44 18 55 9 65 12 75 3" fill="none" stroke="currentColor" strokeWidth="2" /></svg>}
+            {modo === 'suelo' && <svg className="intro-sparkline" viewBox="0 0 76 36" width="76" height="36" aria-hidden="true"><path d="M1 31 12 24 22 27 33 14 44 18 55 9 65 12 75 3" fill="none" stroke="currentColor" strokeWidth="2" pathLength="1" /></svg>}
+            {modo === 'rodeo' && <div className="intro-mini-rodeo" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <span key={i} style={{ '--i': i }} />)}</div>}
+            {modo === 'red' && <div className="intro-mini-red" aria-hidden="true">{[0, 1, 2, 3].map((i) => <span key={i} style={{ '--i': i }} />)}</div>}
           </div>
-          <div className="intro-selector" role="group" aria-label="Explorar el campo por categoría">
+          <div className="intro-selector" role="group" aria-label="Explorar el campo por categoría" style={{ '--activo': Object.keys(VISTAS).indexOf(modo) }}>
+            <span className="intro-selector-indicador" aria-hidden="true" />
             {Object.entries(VISTAS).map(([id, v]) => <button type="button" key={id} aria-pressed={modo === id} onClick={() => setModo(id)}><Icono nombre={v.icono} />{v.nombre}</button>)}
           </div>
           <p className="intro-escena-nota">Vista ilustrativa · datos de ejemplo</p>
