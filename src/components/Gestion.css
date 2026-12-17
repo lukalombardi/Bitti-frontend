@@ -17,22 +17,14 @@
 .gestion-vista-barra { display: flex; align-items: center; gap: 20px; border-bottom: 1px solid #dee4d6; padding: 14px 18px; font-size: .7rem; color: #5f715c; }
 .gestion-vista-marca { color: #183b32; font-weight: 700; font-size: 1.12rem; letter-spacing: -.06em; line-height: 1; }
 .gestion-vista-demo { margin-left: auto; padding: 3px 8px; border: 1px solid #d4deca; border-radius: 4px; font-size: .6rem; text-transform: uppercase; letter-spacing: .07em; }
-.gestion-vista-cuerpo { display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; }
-.gestion-parcela { min-width: 0; }
-.gestion-parcela svg { width: 100%; height: auto; }
-.gestion-actividad { padding: 16px 16px 16px 0; font-size: .63rem; }
-.gestion-actividad > p { color: #53674e; font-weight: 600; margin-bottom: 13px; }
-.gestion-actividad > span { display: flex; align-items: center; gap: 8px; padding: 7px 0; color: #596b52; }
-.gestion-actividad i { position: relative; width: 7px; height: 7px; border-radius: 50%; background: #8bac61; }
-.gestion-actividad > span:not(:last-child) i::after { content: ''; position: absolute; left: 3px; top: 8px; height: 20px; width: 1px; background: #cbd7bf; }
 .gestion-vista-pie { display: flex; align-items: center; gap: 8px; border-top: 1px solid #dee4d6; padding: 13px 18px; color: #5d7255; font-size: .65rem; }
 .gestion-archivo-icono { display: inline-flex; justify-content: center; align-items: center; width: 20px; height: 20px; border-radius: 50%; background: #e8eedb; color: #526b43; }
-.gestion-pulso { transform-box: fill-box; transform-origin: center; animation: gestion-radar 4s ease-out infinite; }
-@keyframes gestion-radar { from { transform: scale(.6); opacity: .8; } to { transform: scale(2); opacity: 0; } }
+/* The campaign card stacks on mid-size windows; keep the column from sticking taller than the screen. */
+@media (max-width: 1100px) { .gestion-cabecera { position: static; } }
 @media (max-width: 860px) {
   .gestion-grilla { grid-template-columns: 1fr; gap: 40px; }
   .gestion-cabecera { position: static; }
   .gestion-lista { margin-top: 0; }
   .gestion-vista { max-width: 500px; }
 }
-@media (prefers-reduced-motion: reduce) { .gestion-pulso { animation: none; } .gestion-flecha { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .gestion-flecha { transition: none; } }

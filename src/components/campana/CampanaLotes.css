@@ -1,0 +1,55 @@
+.campana { container-type: inline-size; --c-sembrado: #7a5a3a; --c-mantenimiento: #4f9a3d; --c-cosechado: #d6b45a; }
+.campana .estado-sembrado { --c: var(--c-sembrado); }
+.campana .estado-mantenimiento { --c: var(--c-mantenimiento); }
+.campana .estado-cosechado { --c: var(--c-cosechado); }
+
+.campana-cuerpo { display: grid; grid-template-columns: 1.45fr 1fr; min-height: 300px; }
+
+/* Map + legend */
+.campana-mapa { position: relative; min-width: 0; border-right: 1px solid #dee4d6; background: radial-gradient(ellipse at 50% 55%, #e9efdc, #f8f9f1 70%); }
+.campana-escena { position: absolute; inset: 0 0 34px; }
+.campana-escena canvas { display: block; }
+.campana-leyenda { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; font-size: .62rem; color: #4d6148; }
+.campana-leyenda li { display: flex; align-items: center; gap: 6px; }
+.campana-leyenda i, .campana-selector i { width: 9px; height: 9px; border-radius: 3px; background: var(--c); box-shadow: inset 0 0 0 1px #0000001f; }
+
+/* Flat fallback map */
+.campana-plano { position: absolute; inset: 22px 22px 8px; display: grid; gap: 6px; padding: 6px; border-radius: 8px; background: #cbbd92; transform: perspective(700px) rotateX(38deg); }
+.campana-plano-lote { border: 0; border-radius: 4px; background: var(--c); color: #fff; font: 600 .7rem var(--f-display); cursor: pointer; }
+.campana-plano-lote.estado-cosechado { color: #183b32; }
+.campana-plano-lote[data-activo='true'] { outline: 3px solid #183b32; outline-offset: -3px; }
+
+/* Lote detail */
+.campana-detalle { padding: 16px 16px 14px; min-width: 0; }
+.campana-detalle-cabecera { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.campana-detalle-lote { font-family: var(--f-display); font-size: 1.35rem; font-weight: 600; letter-spacing: -.04em; line-height: 1.1; color: #183b32; white-space: nowrap; }
+.campana-estado { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; font-size: .58rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; color: #183b32; background: color-mix(in srgb, var(--c) 22%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, #fff); }
+.campana-estado::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.campana-detalle-cultivo { margin-top: 6px; font-size: .72rem; color: #5f715c; }
+.campana-registro { position: relative; margin: 14px 0 0; padding: 0; list-style: none; }
+.campana-registro::before { content: ''; position: absolute; left: 4px; top: 8px; bottom: 8px; width: 1px; background: #cfd9c3; }
+.campana-registro li { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 0 6px 18px; font-size: .72rem; color: #2f4630; }
+.campana-registro li::before { content: ''; position: absolute; left: 0; top: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--tarea); box-shadow: 0 0 0 3px #f8f9f1; }
+.campana-registro-tarea { display: flex; flex-direction: column; font-weight: 600; }
+.campana-registro-tarea small { font-weight: 400; font-size: .62rem; color: #6b7c65; }
+.campana-registro time { font-variant-numeric: tabular-nums; font-family: var(--f-display); font-size: .72rem; color: #183b32; white-space: nowrap; }
+
+/* Lote buttons (keyboard and screen-reader path to the same data) */
+.campana-selector { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-top: 1px solid #dee4d6; }
+.campana-selector button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 5px 11px; border: 1px solid #d4deca; border-radius: 99px; background: #fff; color: #3d5239; font: 600 .68rem var(--f-display); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.campana-selector button:hover { border-color: #183b32; }
+.campana-selector button[aria-pressed='true'] { background: #183b32; border-color: #183b32; color: #f2f3e8; }
+.campana-selector button:focus-visible { outline: 2px solid #183b32; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .campana-detalle { animation: campana-entrar 320ms var(--ease-salida) both; }
+  .campana-registro li { animation: campana-entrar 360ms calc(var(--i) * 55ms + 60ms) var(--ease-salida) both; }
+}
+@keyframes campana-entrar { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Narrow card (small screens, or the two-column layout on mid-size windows): detail goes under the map. */
+@container (max-width: 470px) {
+  .campana-cuerpo { grid-template-columns: 1fr; }
+  .campana-mapa { height: 260px; border-right: 0; border-bottom: 1px solid #dee4d6; }
+  .campana-detalle-cabecera { flex-direction: row; align-items: center; justify-content: space-between; }
+}
