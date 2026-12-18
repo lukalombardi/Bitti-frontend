@@ -1,8 +1,12 @@
 // Punto único de conexión con el backend de BITTI.
-// Mientras VITE_API_URL esté vacía, todo funciona en modo demo (sin red).
+// - Las consultas de contacto van a /api/consultas (functions/api/consultas.js en Cloudflare), que las guarda
+//   en Google Sheets. En producción se usa siempre; con `npm run dev` quedan en modo demo, salvo que
+//   VITE_API_URL apunte a un servidor (por ejemplo `wrangler pages dev`).
+// - El Agrobot sigue en modo demo mientras VITE_API_URL esté vacía.
 
 const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 export const hayBackend = Boolean(API_URL)
+const consultasReales = hayBackend || import.meta.env.PROD
 
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -21,7 +25,7 @@ async function post(ruta, cuerpo) {
  * @param {{ nombre: string, contacto: string, zona: string, interes: string[], mensaje: string }} datos
  */
 export async function enviarConsulta(datos) {
-  if (!hayBackend) {
+  if (!consultasReales) {
     await esperar(700)
     console.info('[demo] consulta de contacto', datos)
     return { ok: true, demo: true }
