@@ -1,49 +1,79 @@
-# BITTI · Landing
+<h1 align="center">BITTI</h1>
 
-Landing de BITTI hecha con React + Vite. Por ahora es solo frontend.
+<p align="center">
+  Agricultura y ganadería de precisión: controlá el campo sin estar en el campo.
+</p>
 
-## Arrancar
+<p align="center">
+  <a href="https://bitti.it.com"><b>bitti.it.com</b></a>
+</p>
+
+<img width="1347" height="595" alt="captura bitti" src="https://github.com/user-attachments/assets/a5d149e7-1853-4613-9b69-701058df261b" />
+
+---
+
+## Qué es BITTI
+
+BITTI es un ecosistema que junta en un solo lugar la gestión del campo, sensores propios y un asistente con IA. Está pensado para productores e ingenieros agrónomos que hoy llevan todo en planillas, papel y recorridas.
+
+| Módulo | Qué hace |
+|---|---|
+| 🌾 **Gestión agrícola** | Campañas, lotes, labores, percances y rinde, con historial completo de cada lote. |
+| 🗺️ **Mi campo** | Un mapa con todos tus campos: lotes, ganado y sensores sobre la misma vista, con alertas en cada uno. |
+| 📡 **Hardware propio** | Una estaca solar que mide la humedad del suelo y un collar GPS que ubica al ganado dentro de una cerca virtual. |
+| 🤖 **Agrobot** | Un asistente con IA que responde preguntas sobre tu campo usando tus propios datos. |
+
+## Estado
+
+Estamos validando la idea con gente de maquinaria agrícola e ingenieros agrónomos antes de construir el MVP. La gestión agrícola parte de **[AgroControl](https://github.com/petazzijuann/Seminario-integrador)**, el sistema que desarrollamos como trabajo final de la facultad, que ya resuelve el ciclo completo de una campaña.
+
+## Este repositorio
+
+Acá está el código de la **landing de BITTI**, publicada en [bitti.it.com](https://bitti.it.com).
+
+<!-- TODO: ajustá el stack y los comandos a los reales de la landing -->
+**Stack:** JavaScript · Vite
 
 ```bash
+git clone https://github.com/lukalombardi/Bitti-frontend.git
+cd Bitti-frontend
 npm install
 npm run dev
 ```
+<!-- TODO: agregá una captura de la landing -->
+<!-- ![Landing de BITTI](docs/landing.png) -->
 
-Se abre en http://localhost:5173.
+## 📫 Equipo y contacto
 
-## Estructura
+Somos tres:
 
-- `src/components/Logo*.jsx`: el logo animado (cuadrado → 2 rectángulos → logo) y el viaje al encabezado.
-- `src/components/Agrobot.jsx` y `src/data/agrobot.js`: la demo del chat. Para sumar un ejemplo, agregalo en `agrobot.js`.
-- `src/components/agrobot3d/`: el Agrobot en 3D (three + React Three Fiber, sin modelos externos). Se carga diferido cuando la sección se acerca; mientras tanto muestra una imagen fija. Sigue al mouse y cambia de gesto según el chat (escuchando, pensando, hablando y una reacción por ejemplo: `reaccion` en `src/data/agrobot.js`).
-- `src/components/FondoLotes.jsx`: la grilla de lotes que aparece detrás del logo en la intro.
-- `src/components/mapa3d/`: el mapa 3D de Argentina. Provincias en relieve (`src/data/provincias.js`, Natural Earth, dominio público); al elegir un campo la cámara viaja y aparece el campo en 3D (`Diorama.jsx`). Los campos de ejemplo están en `src/data/campos.js`.
-- `src/components/equipos/`: la sección de equipos en cartas. Al abrir una carta se baja su animación (solo en ese momento): la estaca en 3D con la geometría real de `estaca.html` (`estaca/piezas.bin`), el collar y la estación con el motor isométrico de `collar.html`. Lo que se lee al costado está en `src/data/equipos.js`. `Dispositivos.jsx` quedó sin uso; se puede borrar.
-- `src/components/fondo/`: el fondo de toda la página. Degradados navy que cambian de tono por sección al bajar (`TONO` en `FondoVivo.jsx`, colores en `FondoVivo.css`) y una textura suave de curvas de nivel (`curvas.svg`, generada una vez) que se corre apenas con el scroll.
-- `src/components/MapaCampos.jsx`: versión plana del mapa, se usa si el navegador no tiene WebGL.
-- `src/services/api.js`: única puerta al backend. Las consultas de contacto van a `/api/consultas` en producción; el resto corre en modo demo mientras `VITE_API_URL` esté vacía.
-- `functions/api/consultas.js`: guarda las consultas de contacto en Google Sheets (ver abajo).
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/lukalombardi">
+        <img src="https://github.com/lukalombardi.png" width="90" alt="Luca Lombardi"><br>
+        <b>Luca Lombardi</b>
+      </a><br>
+      <sub>Software y Lógica de Negocio</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/petazzijuann">
+        <img src="https://github.com/petazzijuann.png" width="90" alt="petazzijuann"><br>
+        <b>@petazzijuann</b>
+        </a><br>
+        <sub>Electrónica y Diseño</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/AgusRenzi">
+        <img src="https://github.com/AgusRenzi.png" width="90" alt="AgusRenzi"><br>
+        <b>@AgusRenzi</b>
+        </a><br>
+        <sub>Redes, Comunicaciones y Software</sub>
+    </td>
+  </tr>
+</table>
 
-## Consultas de contacto → Google Sheets
+¿Querés probar BITTI en tu campo? Escribinos desde [bitti.it.com](https://bitti.it.com).
 
-Lo que la gente completa en la charla de contacto lo recibe `functions/api/consultas.js` (una Cloudflare Pages Function en `POST /api/consultas`) y lo agrega como fila en una planilla de Google Sheets, con las columnas **Fecha, Nombre, Contacto, Localidad, Intereses, Comentario**. Si la pestaña está vacía, escribe los encabezados la primera vez.
-
-Variables del proyecto en Cloudflare (Settings → Variables and Secrets, en Production y Preview):
-
-| Nombre | Tipo | Valor |
-| --- | --- | --- |
-| `GOOGLE_CREDENTIALS` | Secret | El JSON completo de la clave de la cuenta de servicio |
-| `GOOGLE_SHEET_ID` | Text | El ID de la planilla (lo que está entre `/d/` y `/edit` en la URL) |
-| `GOOGLE_SHEET_TAB` | Text (opcional) | Nombre de la pestaña; por defecto `Consultas` |
-
-La planilla tiene que estar compartida como **Editor** con el email de la cuenta de servicio (`client_email` del JSON). La clave nunca va en el código ni en el repo.
-
-En `npm run dev` el formulario queda en modo demo (no manda nada). Para probar la función en local: `npm run build`, creá `.dev.vars` (está en `.gitignore`) con las mismas variables y corré `npx wrangler pages dev dist`.
-
-## Agrobot con backend (más adelante)
-
-El Agrobot queda listo para `POST /api/chat` con `{ pregunta, historial }` cuando se complete `VITE_API_URL` (copiá `.env.example` como `.env`).
-
-## Pendientes
-
-- WhatsApp y email reales en `src/data/contenido.js` (hoy son placeholders).
+<img width="1600" height="900" alt="Bitti" src="https://github.com/user-attachments/assets/47a2fdb5-98cf-4271-88d0-e0affcf33d39" />
+<!-- TODO: sumá a los otros dos integrantes y su rol -->
