@@ -28,6 +28,7 @@ export default function Escena(props) {
     <Canvas
       frameloop={!activo ? 'never' : reducido ? 'demand' : 'always'}
       dpr={movil ? 1 : [1, 1.5]}
+      shadows={!movil}
       gl={{ antialias: !movil, powerPreference: 'high-performance' }}
       camera={{ fov: 32, near: 0.1, far: 300, position: [0, 60, 30] }}
       onPointerMissed={() => props.onHover?.(null)}
@@ -97,6 +98,7 @@ function Contenido({ elegido, onElegir, onHover, reducido, movil, etiquetas, act
             campo={c}
             abierto={elegido === c.id}
             reducido={reducido}
+            movil={movil}
             posicion={[x, ALTO_PROVINCIA + ALTO_DIORAMA, z]}
           />
         )
