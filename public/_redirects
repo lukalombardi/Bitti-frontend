@@ -1,0 +1,2 @@
+# Para www usar la regla de dominio en Cloudflare, conservando ruta y consulta.
+/index.html / 301

@@ -196,10 +196,10 @@ export default function Contacto() {
     setPaso('enviando')
     setEscribiendo(true)
     try {
-      await enviarConsulta(datos.current)
+      const resultado = await enviarConsulta(datos.current)
       setEscribiendo(false)
       setSaludar((n) => n + 1)
-      decir([
+      decir(resultado.demo ? ['Demo completada. No se envió ni se guardó tu consulta.'] : [
         `¡Listo, ${datos.current.nombre}! Ya le pasé tu consulta al equipo.`,
         'Te escriben en los próximos días al dato que me dejaste. Gracias por sumarte.',
       ], 'listo')
@@ -240,12 +240,12 @@ export default function Contacto() {
           <h2 className="titulo">Sumá tu campo a las primeras pruebas.</h2>
           <p className="bajada">Charlá con Agrobot: te hace unas preguntas y le pasa tus datos al equipo.</p>
           <AgrobotRobot modo={modoRobot} reducido={reducido} saludar={saludar} />
-          <ul className="contacto-canales">
-            <li>
-              {linkWhatsapp ? <a href={linkWhatsapp}>{CONTACTO.whatsappVisible}</a> : <span>{CONTACTO.whatsappVisible}</span>}
-            </li>
-            <li>{linkEmail ? <a href={linkEmail}>{CONTACTO.emailVisible}</a> : <span>{CONTACTO.emailVisible}</span>}</li>
-          </ul>
+          {(linkWhatsapp || linkEmail) && (
+            <ul className="contacto-canales">
+              {linkWhatsapp && <li><a href={linkWhatsapp}>{CONTACTO.whatsappVisible}</a></li>}
+              {linkEmail && <li><a href={linkEmail}>{CONTACTO.emailVisible}</a></li>}
+            </ul>
+          )}
         </div>
 
         <div className="ventana contacto-chat" ref={ventanaRef}>

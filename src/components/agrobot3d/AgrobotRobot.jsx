@@ -44,8 +44,8 @@ export default function AgrobotRobot({ modo, reducido, saludar = 0 }) {
   const [visible, setVisible] = useState(false)
   const [saludo, setSaludo] = useState(0)
   const [webgl, setWebgl] = useState(hayWebGL)
-  const [paginaVisible, setPaginaVisible] = useState(() => !document.hidden)
-  const [conMouse] = useState(() => window.matchMedia('(pointer: fine)').matches)
+  const [paginaVisible, setPaginaVisible] = useState(() => !import.meta.env.SSR && !document.hidden)
+  const [conMouse] = useState(() => !import.meta.env.SSR && window.matchMedia('(pointer: fine)').matches)
   const saludoHecho = useRef(false)
   const usarRespaldo = useCallback(() => setWebgl(false), [])
 

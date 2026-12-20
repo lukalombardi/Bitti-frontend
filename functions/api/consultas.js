@@ -11,7 +11,7 @@ const INTERESES_VALIDOS = ['Estaca de humedad', 'Collar para ganado', 'Gestión 
 const MAX = { nombre: 80, contacto: 120, zona: 120, mensaje: 2000 }
 
 const json = (cuerpo, status = 200) =>
-  new Response(JSON.stringify(cuerpo), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } })
+  new Response(JSON.stringify(cuerpo), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff' } })
 
 function texto(valor, max) {
   return typeof valor === 'string' ? valor.trim().slice(0, max) : ''
@@ -75,7 +75,7 @@ async function obtenerToken(credenciales) {
     body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }),
   })
   const respuesta = await r.json().catch(() => ({}))
-  if (!r.ok || !respuesta.access_token) throw new Error(`Google no dio el token: ${r.status} ${JSON.stringify(respuesta)}`)
+  if (!r.ok || !respuesta.access_token) throw new Error(`Google no dio el token: ${r.status}`)
   tokenGuardado = { valor: respuesta.access_token, vence: ahora + (respuesta.expires_in ?? 3600) }
   return tokenGuardado.valor
 }
@@ -87,7 +87,7 @@ async function llamarSheets(token, url, opciones = {}) {
     ...opciones,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...opciones.headers },
   })
-  if (!r.ok) throw new Error(`Google Sheets respondió ${r.status}: ${await r.text()}`)
+  if (!r.ok) throw new Error(`Google Sheets respondió ${r.status}`)
   return r.json()
 }
 
@@ -148,8 +148,9 @@ export async function onRequestPost({ request, env }) {
       datos.mensaje,
     ])
     return json({ ok: true })
-  } catch (e) {
-    console.error(e)
+  } catch {
+    // El mensaje del proveedor puede incluir información de la cuenta de servicio.
+    console.error('Falló el registro de la consulta en Google Sheets')
     return json({ ok: false, error: 'No pudimos guardar la consulta.' }, 502)
   }
 }

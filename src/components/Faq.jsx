@@ -69,7 +69,7 @@ export default function Faq() {
   const [fallo, setFallo] = useState(false)
   const [cerca, setCerca] = useState(false)
   const [visible, setVisible] = useState(false)
-  const [primerPlano, setPrimerPlano] = useState(() => !document.hidden)
+  const [primerPlano, setPrimerPlano] = useState(() => !import.meta.env.SSR && !document.hidden)
   const escena = useRef(null)
   const marcadores = useRef([])
   const total = PREGUNTAS.length
@@ -110,11 +110,18 @@ export default function Faq() {
           <ol className="faq-lista">
             {PREGUNTAS.map((q, i) => (
               <li key={q.p}>
-                <button type="button" className="faq-opcion" aria-pressed={activa === i} aria-controls="faq-respuesta" onClick={() => setActiva(i)}>
-                  <span className="faq-opcion-num">{dosDigitos(i + 1)}</span>
-                  <span className="faq-opcion-texto">{q.p}</span>
-                  <span className="faq-opcion-icono"><Icono nombre={LUGARES[i].icono} tam={16} /></span>
-                </button>
+                {import.meta.env.SSR ? (
+                  <details>
+                    <summary className="faq-opcion-texto">{q.p}</summary>
+                    <p>{q.r}</p>
+                  </details>
+                ) : (
+                  <button type="button" className="faq-opcion" aria-pressed={activa === i} aria-controls="faq-respuesta" onClick={() => setActiva(i)}>
+                    <span className="faq-opcion-num">{dosDigitos(i + 1)}</span>
+                    <span className="faq-opcion-texto">{q.p}</span>
+                    <span className="faq-opcion-icono"><Icono nombre={LUGARES[i].icono} tam={16} /></span>
+                  </button>
+                )}
               </li>
             ))}
           </ol>
@@ -157,7 +164,7 @@ export default function Faq() {
             )}
           </div>
 
-          <div id="faq-respuesta" className="faq-tarjeta" key={activa} aria-live="polite" aria-atomic="true">
+          {!import.meta.env.SSR && <div id="faq-respuesta" className="faq-tarjeta" key={activa} aria-live="polite" aria-atomic="true">
             <div className="faq-tarjeta-icono"><Icono nombre={lugar.icono} /></div>
             <div className="faq-tarjeta-cuerpo">
               <p className="faq-tarjeta-etiqueta">
@@ -171,7 +178,7 @@ export default function Faq() {
               <button type="button" aria-label="Pregunta anterior" onClick={() => mover(-1)}><Icono nombre="flecha" tam={16} /></button>
               <button type="button" aria-label="Pregunta siguiente" onClick={() => mover(1)}><Icono nombre="flecha" tam={16} /></button>
             </div>
-          </div>
+          </div>}
           <p className="faq-escena-nota">Vista ilustrativa · los dispositivos están en desarrollo</p>
         </div>
       </div>

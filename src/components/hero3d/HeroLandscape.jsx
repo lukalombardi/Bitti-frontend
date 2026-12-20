@@ -34,7 +34,7 @@ export default function HeroLandscape({ paused = false, mode = 'suelo' }) {
   const [webgl] = useState(supportsWebGL)
   const [near, setNear] = useState(false)
   const [visible, setVisible] = useState(false)
-  const [foreground, setForeground] = useState(() => !document.hidden)
+  const [foreground, setForeground] = useState(() => !import.meta.env.SSR && !document.hidden)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
