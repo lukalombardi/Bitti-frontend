@@ -93,7 +93,7 @@ export default function FondoVivo() {
       {TONOS.map((t, i) => (
         <div key={t} className={`fondo-tono tono-${t}`} ref={(n) => (capas.current[i] = n)} />
       ))}
-      <div className="fondo-textura" ref={textura} style={{ backgroundImage: `url(${urlCurvas})` }} />
+      <div className="fondo-textura" ref={textura} style={import.meta.env.SSR ? undefined : { backgroundImage: `url(${urlCurvas})` }} />
     </div>
   )
 }

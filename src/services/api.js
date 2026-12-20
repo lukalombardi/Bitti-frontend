@@ -27,7 +27,6 @@ async function post(ruta, cuerpo) {
 export async function enviarConsulta(datos) {
   if (!consultasReales) {
     await esperar(700)
-    console.info('[demo] consulta de contacto', datos)
     return { ok: true, demo: true }
   }
   return post('/api/consultas', datos)

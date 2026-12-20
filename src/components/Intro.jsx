@@ -24,7 +24,7 @@ export default function Intro() {
         <div className="intro-texto">
           <p className="intro-eyebrow"><span /> TECNOLOGÍA CON LOS PIES EN LA TIERRA</p>
           <h1 id="intro-titulo">Tu campo,<br />desde donde<br /><em>estés.</em></h1>
-          <p className="intro-descripcion">El suelo, tu rodeo y cada decisión.<br />Todo conectado, en la palma de tu mano.</p>
+          <p className="intro-descripcion">Con BITTI podés gestionar tus campañas agrícolas, ver la humedad del suelo y ubicar tu ganado con GPS.</p>
           <div className="intro-acciones">
             <a href="#campos" className="boton intro-cta">Explorá tu campo <Icono nombre="flecha" /></a>
             <a href="#como-funciona" className="intro-link">Así funciona <span aria-hidden="true">↗</span></a>

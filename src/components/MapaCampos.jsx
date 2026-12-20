@@ -71,7 +71,7 @@ export default function MapaCampos() {
                 onClick={() => setElegido(c.id)}
               >
                 {c.nombre}
-                {c.alertas?.length > 0 && <span className="mapa-opcion-alerta" aria-label={`${c.alertas.length} alerta`} />}
+                {c.alertas?.length > 0 && <span className="mapa-opcion-alerta" role="img" aria-label={`${c.alertas.length} alerta`} />}
               </button>
             ))}
           </div>
