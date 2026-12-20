@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react'
 import Encabezado from './components/Encabezado.jsx'
 import Intro from './components/Intro.jsx'
 import Agrobot from './components/Agrobot.jsx'
@@ -15,6 +16,8 @@ import { useScrollReveal } from './hooks/useScrollReveal.js'
 
 export default function App() {
   useScrollReveal()
+  // Muestra la página recién cuando el logo de entrada ya está montado (ver index.html).
+  useLayoutEffect(() => { document.documentElement.classList.remove('precarga') }, [])
   return (
     <>
       <a className="saltar" href="#contenido">
