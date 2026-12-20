@@ -59,6 +59,10 @@
         ]
       }
     </script>
+    <!-- Con JavaScript, la portada prerenderizada queda oculta hasta que React monta y arranca el logo de entrada.
+         Sin JavaScript (o si tarda más de 4 s) se muestra igual, así que buscadores y visitas sin JS la leen completa. -->
+    <style>html.precarga #root { visibility: hidden; }</style>
+    <script>document.documentElement.classList.add('precarga'); setTimeout(function () { document.documentElement.classList.remove('precarga') }, 4000)</script>
   </head>
   <body>
     <div id="root"></div>
