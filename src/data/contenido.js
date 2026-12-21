@@ -77,3 +77,31 @@ export const PREGUNTAS = [
     r: 'Estamos definiendo los planes junto con los productores de las primeras pruebas. Quienes se sumen ahora van a tener condiciones especiales.',
   },
 ]
+
+// `foto`: retrato cuadrado con fondo transparente en public/. El fondo de color y el ícono los pone Nosotros.css.
+export const EQUIPO = [
+  {
+    nombre: 'Luca Lombardi',
+    cargo: 'CTO',
+    icono: 'chip',
+    rol: 'Software y plataforma',
+    texto: 'Convierte los problemas reales de los productores en software: diseña y desarrolla la plataforma de BITTI, desde la gestión y Mi campo hasta el Agrobot, y la traduce en información clara y fácil de usar para el productor.',
+    foto: '/equipo/luca.webp',
+  },
+  {
+    nombre: 'Juan Cruz Petazzi',
+    cargo: 'CPO',
+    icono: 'engranaje',
+    rol: 'Hardware e ingeniería de equipos',
+    texto: 'Diseña y desarrolla los equipos de BITTI: el collar, la estaca y la estación. Se ocupa de la electrónica, la conectividad LoRa y los prototipos, para que la tecnología aguante las condiciones reales del campo.',
+    foto: '/equipo/juan.webp',
+  },
+  {
+    nombre: 'Agustín Renzi',
+    cargo: 'CEO',
+    icono: 'maletin',
+    rol: 'Estrategia, negocio e impacto',
+    texto: 'Releva con productores los problemas reales del negocio y los lleva al producto. Dirige el marketing, las redes y las relaciones institucionales, cuida el impacto social de BITTI y participa en el desarrollo del software.',
+    foto: '/equipo/agustin.webp',
+  },
+]

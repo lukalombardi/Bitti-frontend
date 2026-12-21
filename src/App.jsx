@@ -7,6 +7,7 @@ import ComoFunciona from './components/ComoFunciona.jsx'
 import MapaArgentina from './components/mapa3d/MapaArgentina.jsx'
 import Equipos from './components/equipos/Equipos.jsx'
 import Gestion from './components/Gestion.jsx'
+import Nosotros from './components/Nosotros.jsx'
 import Faq from './components/Faq.jsx'
 import Contacto from './components/Contacto.jsx'
 import Pie from './components/Pie.jsx'
@@ -34,6 +35,7 @@ export default function App() {
         <MapaArgentina />
         <Equipos />
         <Gestion />
+        <Nosotros />
         <Faq />
         <Contacto />
       </main>
