@@ -1,0 +1,29 @@
+.nosotros { position: relative; border-top: 1px solid var(--linea); }
+.nosotros-cabecera { display: flex; align-items: end; justify-content: space-between; gap: 40px 64px; margin-bottom: 64px; }
+.nosotros-cabecera .titulo { max-width: 15ch; font-size: clamp(2.5rem, 4.6vw, 4.25rem); }
+.nosotros-cabecera .titulo > span { color: var(--lima-clara); }
+.nosotros-resumen { max-width: 42ch; padding-bottom: 5px; color: var(--suave); font-size: 1rem; line-height: 1.7; }
+.nosotros-equipo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+/* Tres lotes linderos: solo redondean las puntas del campo. */
+.nosotros-lote { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--fondo); }
+.nosotros-persona:nth-child(1) .nosotros-lote { --fondo: #4c5e61; border-radius: var(--r-l) 0 0 var(--r-l); }
+.nosotros-persona:nth-child(2) .nosotros-lote { --fondo: #2a4a5b; }
+.nosotros-persona:nth-child(3) .nosotros-lote { --fondo: #446074; border-radius: 0 var(--r-l) var(--r-l) 0; }
+.nosotros-icono { position: absolute; top: 20px; right: 20px; width: 34px; height: auto; color: var(--hueso); }
+.nosotros-lote > img { position: relative; width: 100%; height: 100%; object-fit: cover; }
+.nosotros-datos { padding: 26px 28px 0 0; }
+.nosotros-datos h3 { font-size: 1.55rem; }
+.nosotros-cargo { margin-top: 10px; color: var(--lima-clara); font-family: var(--f-display); font-size: 1.05rem; font-weight: 600; }
+.nosotros-rol { margin-top: 4px; font-size: .95rem; font-weight: 500; }
+.nosotros-texto { margin-top: 14px; max-width: 36ch; color: var(--suave); font-size: .95rem; line-height: 1.7; }
+@media (max-width: 800px) {
+  .nosotros-cabecera { flex-direction: column; align-items: start; margin-bottom: 40px; }
+  .nosotros-equipo { grid-template-columns: 1fr; }
+  .nosotros-persona { display: grid; grid-template-columns: minmax(104px, 32%) 1fr; gap: 20px; align-items: start; }
+  .nosotros-equipo .nosotros-persona .nosotros-lote { border-radius: var(--r-m); }
+  .nosotros-icono { top: 9px; right: 9px; width: 20px; }
+  .nosotros-datos { padding: 0 0 28px; }
+  .nosotros-datos h3 { font-size: 1.3rem; }
+  .nosotros-cargo { margin-top: 6px; }
+  .nosotros-texto { margin-top: 8px; }
+}

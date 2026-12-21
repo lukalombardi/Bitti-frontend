@@ -8,6 +8,7 @@ const LINKS = [
   { href: '#campos', texto: 'Tus campos' },
   { href: '#dispositivos', texto: 'Dispositivos' },
   { href: '#agrobot', texto: 'Agrobot' },
+  { href: '#nosotros', texto: 'Nosotros' },
 ]
 export default function Encabezado() {
   const reducido = useReducedMotion()
