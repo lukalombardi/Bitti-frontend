@@ -24,7 +24,10 @@ export default function AnimEquipo({ equipo, reducido }) {
   const [error, setError] = useState(false)
 
   useEffect(() => setPausado(reducido), [reducido])
-  useVideoEnPantalla(video, !pausado, () => setPausado(true))
+  const fuente = useVideoEnPantalla(video, `/equipos/${id}-historia.mp4`, !pausado, {
+    alBloquear: () => setPausado(true),
+    alFallar: () => setError(true),
+  })
 
   function alAvanzar() {
     const v = video.current
@@ -45,19 +48,19 @@ export default function AnimEquipo({ equipo, reducido }) {
       <div className="anim-escenario">
         <video
           ref={video}
-          src={`/equipos/${id}-historia.mp4`}
+          src={fuente}
           poster={`/equipos/${id}-historia.webp`}
           width="1280"
           height="720"
           muted
           loop
           playsInline
-          preload="metadata"
           aria-label={`Animación: cómo trabaja ${equipo.nombre}`}
+          onLoadedMetadata={() => paso > 0 && ir(paso)}
           onTimeUpdate={alAvanzar}
           onError={() => setError(true)}
         />
-        <p className="anim-sello">Animación ilustrativa</p>
+        <p className="anim-sello">{fuente || error ? 'Animación ilustrativa' : 'Cargando la animación…'}</p>
       </div>
 
       <div className="anim-relato">

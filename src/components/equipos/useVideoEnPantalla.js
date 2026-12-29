@@ -1,31 +1,61 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-// Reproduce el video solo mientras se ve. Si el navegador no deja (ahorro de batería), avisa con alBloquear.
-export function useVideoEnPantalla(ref, activo, alBloquear) {
-  const bloqueado = useRef(alBloquear)
+// Baja el video la primera vez que se ve y lo reproduce solo mientras está en pantalla. Devuelve su dirección.
+// Se baja entero porque Cloudflare Pages no entrega archivos por partes (Range): sin eso no se puede
+// saltar de un paso a otro y Safari no lo reproduce.
+export function useVideoEnPantalla(ref, url, activo, { alBloquear, alFallar } = {}) {
+  const [visible, setVisible] = useState(false)
+  const [visto, setVisto] = useState(false)
+  const [fuente, setFuente] = useState(undefined)
+  const avisos = useRef({})
   useEffect(() => {
-    bloqueado.current = alBloquear
+    avisos.current = { alBloquear, alFallar }
   })
+
   useEffect(() => {
-    const v = ref.current
-    if (!v) return
-    v.muted = true
     let enPantalla = false
     const actualizar = () => {
-      if (activo && enPantalla && !document.hidden) {
-        v.play().catch((e) => e.name === 'NotAllowedError' && bloqueado.current?.())
-      } else v.pause()
+      setVisible(enPantalla && !document.hidden)
+      if (enPantalla) setVisto(true)
     }
     const io = new IntersectionObserver(([e]) => {
       enPantalla = e.isIntersecting
       actualizar()
     }, { threshold: 0.25 })
-    io.observe(v)
+    io.observe(ref.current)
     document.addEventListener('visibilitychange', actualizar)
     return () => {
       io.disconnect()
       document.removeEventListener('visibilitychange', actualizar)
-      v.pause()
     }
-  }, [ref, activo])
+  }, [ref])
+
+  useEffect(() => {
+    if (!visto) return
+    const corte = new AbortController()
+    let local
+    fetch(url, { signal: corte.signal })
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(r.status))))
+      .then((b) => {
+        if (corte.signal.aborted) return
+        local = URL.createObjectURL(b)
+        setFuente(local)
+      })
+      .catch(() => !corte.signal.aborted && avisos.current.alFallar?.())
+    return () => {
+      corte.abort()
+      if (local) URL.revokeObjectURL(local)
+      setFuente(undefined)
+    }
+  }, [url, visto])
+
+  useEffect(() => {
+    const v = ref.current
+    if (!fuente) return
+    v.muted = true
+    if (visible && activo) v.play().catch((e) => e.name === 'NotAllowedError' && avisos.current.alBloquear?.())
+    else v.pause()
+  }, [ref, fuente, visible, activo])
+
+  return fuente
 }
