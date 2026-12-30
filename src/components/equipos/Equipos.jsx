@@ -1,11 +1,23 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { EQUIPOS } from '../../data/equipos.js'
 import { useReducedMotion } from '../../hooks/useReducedMotion.js'
-import Ilustracion from './Ilustracion.jsx'
+import EscenaEquipo from './EscenaEquipo.jsx'
 import AnimEquipo from './AnimEquipo.jsx'
 import './Equipos.css'
 
 const SALIDA = 320 // ms que tardan las otras cartas en irse
+
+function Cifras({ cifras }) {
+  return (
+    <span className="eq-cifras">
+      {cifras.map((c) => (
+        <span key={c.t}>
+          <strong>{c.n}</strong> {c.t}
+        </span>
+      ))}
+    </span>
+  )
+}
 
 export default function Equipos() {
   const reducido = useReducedMotion()
@@ -30,9 +42,11 @@ export default function Equipos() {
 
   useEffect(() => {
     if (abierto || !volverA.current) return
-    cartas.current[volverA.current]?.focus({ preventScroll: true })
+    const carta = cartas.current[volverA.current]
+    carta?.focus({ preventScroll: true })
+    carta?.scrollIntoView({ block: 'nearest', behavior: reducido ? 'auto' : 'smooth' })
     volverA.current = null
-  }, [abierto])
+  }, [abierto, reducido])
 
   function abrir(id) {
     if (saliendo || abierto) return
@@ -85,6 +99,10 @@ export default function Equipos() {
       panel.current.animate([{ clipPath: desde }, { clipPath: 'inset(0 0 0 0 round 22px)' }], { duration: 440, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' })
     }
     titulo.current?.focus({ preventScroll: true })
+    // Las cajas de abajo abren el panel más arriba: lo traemos a la vista
+    if (panel.current.getBoundingClientRect().top < 0) {
+      panel.current.scrollIntoView({ block: 'start', behavior: reducido ? 'auto' : 'smooth' })
+    }
     // solo cuando se abre, no al cambiar de pestaña
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [abierto === null])
@@ -111,15 +129,13 @@ export default function Equipos() {
   }
 
   const equipo = EQUIPOS.find((x) => x.id === abierto)
-  const indiceElegido = EQUIPOS.findIndex((x) => x.id === saliendo)
-
   return (
     <section id="dispositivos" className="seccion equipos">
       <div className="contenedor">
         <div className="eq-cabecera">
-          <h2 className="titulo">Tres equipos para mirar el campo sin ir.</h2>
+          <h2 className="titulo">Cuatro equipos para mirar el campo sin ir.</h2>
           <p className="bajada">
-            Los estamos desarrollando y probando. Buscamos productores que quieran sumarse a las primeras pruebas en su campo.
+            Los estamos desarrollando: lo que ves son modelos 3D. Buscamos productores que quieran sumarse a las primeras pruebas en su campo.
           </p>
         </div>
 
@@ -128,17 +144,16 @@ export default function Equipos() {
             <ul className={`eq-cartas${volviendo ? ' volviendo' : ''}`}>
               {EQUIPOS.map((d, i) => {
                 let clase = ''
-                if (saliendo) clase = d.id === saliendo ? ' elegida' : i < indiceElegido ? ' se-va izq' : ' se-va der'
+                if (saliendo) clase = d.id === saliendo ? ' elegida' : i % 2 ? ' se-va der' : ' se-va izq'
                 return (
                   <li key={d.id} className={`eq-carta eq-${d.id}${clase}`} style={{ '--i': i }}>
                     <button type="button" ref={(n) => (cartas.current[d.id] = n)} onClick={() => abrir(d.id)} aria-label={`${d.nombre}: ver cómo funciona`}>
-                      <span className="eq-ilustracion">
-                        <Ilustracion id={d.id} />
-                      </span>
+                      <EscenaEquipo id={d.id} alt={d.escena} reducido={reducido} />
                       <span className="eq-texto">
                         <span className="eq-para">{d.para}</span>
                         <span className="eq-nombre">{d.nombre}</span>
                         <span className="eq-resumen">{d.resumen}</span>
+                        <Cifras cifras={d.cifras} />
                         <span className="eq-ver">Ver cómo funciona</span>
                       </span>
                     </button>
@@ -167,7 +182,7 @@ export default function Equipos() {
                     </button>
                   ))}
                 </div>
-                <button type="button" className="eq-cerrar" onClick={cerrar} aria-label="Cerrar y volver a los tres equipos" title="Volver a los tres equipos (Esc)">
+                <button type="button" className="eq-cerrar" onClick={cerrar} aria-label="Cerrar y volver a los cuatro equipos" title="Volver a los cuatro equipos (Esc)">
                   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                     <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                   </svg>
@@ -175,13 +190,16 @@ export default function Equipos() {
               </div>
 
               <div className="eq-cuerpo" id="panel-equipo" role="tabpanel" aria-labelledby={`pestana-${abierto}`} key={abierto}>
-                <AnimEquipo id={abierto} reducido={reducido} />
+                <AnimEquipo equipo={equipo} reducido={reducido} />
                 <div className="eq-info">
                   <p className="eq-para">{equipo.para}</p>
                   <h3 ref={titulo} tabIndex={-1}>
                     {equipo.nombre}
                   </h3>
                   <p className="eq-resumen">{equipo.resumen}</p>
+                  <Cifras cifras={equipo.cifras} />
+                </div>
+                <div className="eq-ficha">
                   <dl className="eq-datos">
                     {equipo.datos.map((x) => (
                       <div key={x.k}>
@@ -190,10 +208,12 @@ export default function Equipos() {
                       </div>
                     ))}
                   </dl>
-                  <p className="eq-nota">Es un prototipo: los valores son de diseño y cálculo, y los vamos a validar en campo.</p>
-                  <a href="#contacto" className="boton">
-                    Quiero probarlo en mi campo
-                  </a>
+                  <div className="eq-cierre">
+                    <p className="eq-nota">Equipo en desarrollo. Los números son de diseño y de pruebas en computadora: los vamos a validar en el campo.</p>
+                    <a href="#contacto" className="boton">
+                      Quiero probarlo en mi campo
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>

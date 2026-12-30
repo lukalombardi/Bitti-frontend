@@ -22,27 +22,6 @@ export const PASOS = [
   },
 ]
 
-export const DISPOSITIVOS = [
-  {
-    id: 'estaca',
-    nombre: 'Estaca',
-    para: 'Para riego y siembra',
-    texto: 'Se clava en el lote y mide la humedad del suelo a 10, 30 y 60 cm, más la temperatura. Funciona a pila: sin enchufe, panel ni chip.',
-  },
-  {
-    id: 'collar',
-    nombre: 'Collar',
-    para: 'Para tambo y rodeo',
-    texto: 'Cada 5 minutos manda dónde está el animal y cuánto se mueve. Si sale del área que marcaste, te avisa. Sin señal, guarda los datos y los manda después.',
-  },
-  {
-    id: 'estacion',
-    nombre: 'Estación',
-    para: 'Para todo el campo',
-    texto: 'Va en un punto alto del campo. Recibe lo que mandan estacas y collares y lo sube a internet para que lo veas desde donde estés.',
-  },
-]
-
 export const GESTION = [
   { nombre: 'Campañas', texto: 'Abrí cada campaña con su cultivo y seguila de la siembra a la cosecha.' },
   { nombre: 'Lotes', texto: 'Cada lote con su superficie, su historia y lo que pasa hoy en el suelo.' },

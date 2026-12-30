@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { PREGUNTAS } from '../src/data/contenido.js'
+import { EQUIPOS } from '../src/data/equipos.js'
 
 const home = 'https://bitti.it.com/'
 const leer = (ruta) => readFileSync('dist/' + ruta, 'utf8')
@@ -62,4 +63,16 @@ test('la tarjeta social y el icono se distribuyen con las dimensiones declaradas
   for (const etiqueta of ['og:image', 'twitter:image']) {
     assert.ok(html.includes('"' + etiqueta + '" content="' + home + 'bitti-campo.png"'))
   }
+})
+
+test('cada equipo tiene sus animaciones y no se nombra la electrónica', () => {
+  for (const { id, nombre, resumen, pasos } of EQUIPOS) {
+    assert.ok(html.includes(nombre) && html.includes(resumen), id)
+    for (const archivo of ['campo.mp4', 'campo.webp', 'historia.mp4', 'historia.webp']) {
+      assert.ok(existsSync(`dist/equipos/${id}-${archivo}`), `${id}-${archivo}`)
+    }
+    assert.equal(pasos[0].t, 0)
+    for (let i = 1; i < pasos.length; i++) assert.ok(pasos[i].t > pasos[i - 1].t, id)
+  }
+  assert.doesNotMatch(JSON.stringify(EQUIPOS), /lora|gnss|gps|rs485|rak\d|raspberry|gateway|sensor|sonda|placa|MHz|\bIP\b/i)
 })
