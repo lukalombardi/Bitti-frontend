@@ -1,18 +1,101 @@
 .agrobot {
+  /* Título, chat, interruptor y robot entran juntos en una pantalla, así se ve el cambio de modo entero.
+     Los tamaños salen del alto de la ventana del navegador. */
+  --agrobot-titulo: min(var(--t-3xl), 7svh, 9.4vw);
+  --alto-chat: clamp(230px, calc(100svh - 290px - 2.1 * var(--agrobot-titulo)), 430px);
   position: relative;
-  padding-top: clamp(80px, 9vw, 120px);
+  isolation: isolate;
+  padding-top: clamp(56px, 6vw, 88px);
+  /* Al entrar desde el menú queda a la vista desde el título, no desde el margen de arriba */
+  scroll-margin-top: calc(-1 * clamp(56px, 6vw, 88px) - 38px);
+}
+
+/* ---------- Fondo de la sección: cambia con el modo ---------- */
+.agrobot-fondo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+}
+
+.agrobot-fondo > span {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition:
+    opacity 700ms var(--ease-salida),
+    clip-path 900ms var(--ease-salida);
+}
+
+/* Cargar: la luz pasa del lado del robot al chat y se tiñe de lima */
+.agrobot-fondo-brillo {
+  background:
+    radial-gradient(48% 42% at 32% 62%, rgba(138, 204, 44, 0.17), rgba(138, 204, 44, 0) 72%),
+    radial-gradient(36% 40% at 84% 58%, rgba(201, 246, 107, 0.07), rgba(201, 246, 107, 0) 70%);
+}
+
+/* y aparecen renglones de libreta, que se dibujan en el sentido en que viaja el vidrio */
+.agrobot-fondo-renglones {
+  background-image: repeating-linear-gradient(180deg, transparent 0 43px, rgba(201, 246, 107, 0.06) 43px 44px);
+  clip-path: inset(0 100% 0 0);
+}
+
+.modo-cargar .agrobot-fondo > span {
+  opacity: 1;
+}
+
+.modo-cargar .agrobot-fondo-renglones {
+  clip-path: inset(0 0 0 0);
+}
+
+/* El halo del robot también pasa a lima */
+.robot-escena {
+  transition: background-color 500ms var(--ease-salida);
+}
+
+.modo-cargar .robot-escena::after {
+  border-color: rgba(204, 244, 109, 0.22);
+  background: radial-gradient(ellipse, rgba(201, 246, 107, 0.16), transparent 70%);
+}
+
+/* ---------- Título y bajada: los dos textos en la misma celda, el alto no cambia ---------- */
+.agrobot-titulo,
+.agrobot-bajada {
+  display: grid;
+}
+
+.agrobot-cambia {
+  grid-area: 1 / 1;
+  align-self: end;
+  transition:
+    opacity 320ms var(--ease-salida),
+    transform 460ms var(--ease-salida);
+}
+
+.agrobot-cambia[data-activo='true'] {
+  transition-delay: 110ms;
+}
+
+.agrobot-cambia[data-activo='false'] {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  user-select: none;
 }
 
 .agrobot-cabecera {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   align-items: end;
-  gap: 32px 64px;
-  margin-bottom: clamp(40px, 6vw, 72px);
+  gap: 16px 64px;
+  margin-bottom: clamp(16px, 3svh, 36px);
 }
 
 .agrobot-cabecera .titulo {
-  font-size: var(--t-3xl);
+  font-size: var(--agrobot-titulo);
   letter-spacing: -0.045em;
 }
 
@@ -30,12 +113,46 @@
   position: relative;
 }
 
-/* Chat + robot 3D */
+/* Chat + robot 3D. En Cargar, la hoja de carga entra entre los dos y el chat se angosta. */
 .agrobot-demo {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
   align-items: center;
   gap: clamp(24px, 4vw, 56px);
+}
+
+@media (min-width: 961px) {
+  .agrobot {
+    --hueco: clamp(24px, 4vw, 56px);
+    --ancho-hoja: clamp(236px, 23vw, 300px);
+    --ancho-robot: clamp(200px, 20vw, 260px);
+    /* Al entrar desde el menú, el título queda con aire debajo del menú (hasta 16 px). Ese aire sale del
+       alto del chat, así todo sigue entrando en la pantalla; en pantallas muy bajas no se agrega. */
+    --aire: clamp(0px, 100svh - 609px, 16px);
+    --alto-chat: clamp(220px, calc(100svh - 290px - 2.1 * var(--agrobot-titulo) - var(--aire)), 430px);
+  }
+  /* El aire va entre el índice de la sección (que al entrar desde el menú queda escondido detrás del menú)
+     y el título: así el índice no se asoma por debajo del menú */
+  .agrobot .seccion-indice {
+    margin-bottom: calc(24px + var(--aire));
+  }
+  /* Tres columnas en los dos modos (en Consultar la del medio es solo el espacio), así el ancho se anima */
+  .agrobot-demo {
+    grid-template-columns: minmax(0, 1fr) var(--hueco) 360px;
+    column-gap: 0;
+    transition: grid-template-columns 620ms var(--ease-salida);
+  }
+  .modo-cargar .agrobot-demo {
+    grid-template-columns: minmax(0, 1fr) calc(var(--ancho-hoja) + clamp(20px, 2.4vw, 32px)) var(--ancho-robot);
+  }
+  .agrobot-demo .ventana {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .agrobot-demo .robot {
+    grid-column: 3;
+    grid-row: 1;
+  }
 }
 
 @media (max-width: 960px) {
@@ -57,13 +174,44 @@
   border-radius: var(--r-l);
   box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.6), 0 0 0 8px rgba(138, 204, 44, 0.04);
   overflow: hidden;
+  transition:
+    border-color 500ms var(--ease-salida),
+    box-shadow 500ms var(--ease-salida);
+}
+
+/* En Cargar la ventana se marca en lima: lo que digas puede terminar en una carga */
+.modo-cargar .ventana {
+  border-color: rgba(201, 246, 107, 0.42);
+  box-shadow:
+    0 40px 80px -40px rgba(0, 0, 0, 0.6),
+    0 0 0 8px rgba(138, 204, 44, 0.07),
+    0 0 80px -30px rgba(138, 204, 44, 0.45);
+}
+
+.ventana-modo {
+  margin-left: 4px;
+  white-space: nowrap;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--linea);
+  color: var(--suave);
+  font-family: var(--f-texto);
+  font-size: 12px;
+  font-weight: 500;
+  animation: aparecer var(--dur-media) var(--ease-salida);
+}
+
+.modo-cargar .ventana-modo {
+  border-color: transparent;
+  background: var(--lima-clara);
+  color: var(--navy);
 }
 
 .ventana-barra {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 20px;
+  padding: 11px 18px;
   border-bottom: 1px solid var(--linea);
   font-size: var(--t-xs);
 }
@@ -89,6 +237,7 @@
 
 .ventana-campo {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: 8px;
   color: var(--suave);
@@ -106,20 +255,57 @@
 }
 
 .ventana-chat {
+  /* Abajo queda aire entre el último mensaje y el cuadro de texto */
+  padding: 18px clamp(16px, 3vw, 32px) 20px;
+  height: var(--alto-chat);
+  overflow: hidden;
+  /* La conversación baja sola hasta el último mensaje: lo de arriba se desvanece */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 18px);
+}
+
+/* Cuando la conversación ya subió, el mensaje que se va por arriba se desvanece más suave:
+   se ve que la charla sigue, no que el globo está cortado */
+.ventana-chat[data-desplazado='true'] {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 44px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 44px);
+}
+
+.ventana-mensajes {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 28px clamp(16px, 4vw, 36px);
-  height: 440px;
-  overflow: hidden;
+  gap: 12px;
+}
+
+/* Al cambiar de modo el chat entra desde el lado hacia donde viajó el vidrio */
+.ventana-mensajes.cambio.entra-cargar {
+  animation: entrar-derecha 420ms var(--ease-salida);
+}
+
+.ventana-mensajes.cambio.entra-consultar {
+  animation: entrar-izquierda 420ms var(--ease-salida);
+}
+
+@keyframes entrar-derecha {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+@keyframes entrar-izquierda {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
 }
 
 .msj {
   max-width: min(560px, 88%);
-  padding: 14px 18px;
+  padding: 11px 16px;
   border-radius: 18px;
   font-size: var(--t-s);
-  line-height: 1.55;
+  line-height: 1.5;
   animation: aparecer var(--dur-media) var(--ease-salida);
 }
 
@@ -184,8 +370,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 0 clamp(12px, 3vw, 24px) clamp(12px, 3vw, 24px);
-  padding: 10px 10px 10px 20px;
+  margin: 0 clamp(12px, 3vw, 24px) 10px;
+  padding: 8px 8px 8px 20px;
   border-radius: 999px;
   background: var(--navy);
   border: 1px solid var(--linea);
@@ -243,7 +429,7 @@
 
 .grafico {
   width: 100%;
-  max-width: 400px;
+  max-width: 340px;
   height: auto;
   background: var(--navy-2);
   border-radius: var(--r-m);
@@ -386,12 +572,12 @@
 .barras {
   list-style: none;
   margin: 0;
-  padding: 14px;
+  padding: 12px 14px;
   display: grid;
-  gap: 10px;
+  gap: 8px;
   background: var(--navy-2);
   border-radius: var(--r-m);
-  max-width: 400px;
+  max-width: 360px;
 }
 
 .barras li {
@@ -424,6 +610,18 @@
 
 .barras .mejor .barras-valor {
   background: var(--lima-clara);
+}
+
+.barras.stock li {
+  grid-template-columns: 112px 1fr 64px;
+}
+
+.barras .bajo .barras-valor {
+  background: var(--naranja);
+}
+
+.barras .bajo .barras-numero {
+  color: #f3a56b;
 }
 
 .barras-numero {
@@ -494,12 +692,990 @@
   margin-top: 16px;
 }
 
+.agrobot-ejemplos {
+  animation: aparecer var(--dur-media) var(--ease-salida);
+}
+
+/* ---------- Interruptor de vidrio (Consultar / Cargar) ---------- */
+.ventana-pie {
+  display: flex;
+  justify-content: center;
+  padding: 2px 16px 14px;
+}
+
+.vidrio {
+  --ancho-op: 140px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, var(--ancho-op));
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 242, 232, 0.16);
+  background: linear-gradient(180deg, rgba(240, 242, 232, 0.09), rgba(240, 242, 232, 0.03));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 14px 30px -16px rgba(0, 0, 0, 0.7);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  transition: border-color 400ms var(--ease-salida);
+}
+
+.vidrio-cargar {
+  border-color: rgba(201, 246, 107, 0.32);
+}
+
+.vidrio button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--suave);
+  font-family: var(--f-display);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 300ms var(--ease-salida);
+}
+
+.vidrio button:hover {
+  color: var(--hueso);
+}
+
+.vidrio button[aria-pressed='true'] {
+  color: var(--hueso);
+  cursor: default;
+}
+
+.vidrio-cargar button[aria-pressed='true'] {
+  color: var(--navy);
+}
+
+.vidrio button:focus-visible {
+  outline: 2px solid var(--lima-clara);
+  outline-offset: 2px;
+}
+
+/* La perilla de vidrio: se desliza con un rebote y se estira un poco al viajar */
+.vidrio-perilla {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: var(--ancho-op);
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: radial-gradient(120% 140% at 30% 0%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08) 60%, rgba(255, 255, 255, 0.04));
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -8px 14px rgba(255, 255, 255, 0.04),
+    0 6px 18px -6px rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(6px) saturate(180%);
+  backdrop-filter: blur(6px) saturate(180%);
+  transition:
+    translate 520ms cubic-bezier(0.34, 1.32, 0.64, 1),
+    background 400ms var(--ease-salida),
+    border-color 400ms var(--ease-salida),
+    box-shadow 400ms var(--ease-salida);
+}
+
+.vidrio-cargar .vidrio-perilla {
+  translate: var(--ancho-op) 0;
+  border-color: rgba(230, 255, 170, 0.75);
+  background: radial-gradient(120% 140% at 30% 0%, rgba(236, 255, 190, 0.95), rgba(201, 246, 107, 0.86) 55%, rgba(138, 204, 44, 0.8));
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
+    inset 0 -6px 12px rgba(47, 158, 107, 0.25),
+    0 0 26px -6px rgba(138, 204, 44, 0.6),
+    0 6px 18px -6px rgba(0, 0, 0, 0.6);
+}
+
+.vidrio.cambiado.vidrio-cargar .vidrio-perilla {
+  animation: estirar-a-cargar 520ms var(--ease-salida);
+}
+
+.vidrio.cambiado.vidrio-consultar .vidrio-perilla {
+  animation: estirar-a-consultar 520ms var(--ease-salida);
+}
+
+@keyframes estirar-a-cargar {
+  35% {
+    scale: 1.16 0.9;
+  }
+  70% {
+    scale: 0.97 1.04;
+  }
+}
+
+@keyframes estirar-a-consultar {
+  35% {
+    scale: 1.16 0.9;
+  }
+  70% {
+    scale: 0.97 1.04;
+  }
+}
+
+/* ---------- Modo Cargar: entrada con micrófono ---------- */
+.ventana-mic {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--suave);
+  transition:
+    background-color var(--dur-corta),
+    color var(--dur-corta);
+}
+
+.ventana-mic.activo {
+  background: var(--naranja);
+  color: var(--navy);
+  animation: latido 1.2s ease-in-out infinite;
+}
+
+@keyframes latido {
+  50% {
+    box-shadow: 0 0 0 7px rgba(232, 131, 58, 0.2);
+  }
+}
+
+.ventana-texto.grabando {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--hueso);
+  font-variant-numeric: tabular-nums;
+}
+
+.ventana-texto.grabando .onda {
+  color: var(--lima-clara);
+}
+
+.punto-rec {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--naranja);
+  animation: titila 0.9s steps(1) infinite;
+}
+
+/* Onda del audio */
+.onda {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+}
+
+.onda i {
+  width: 3px;
+  height: calc(var(--h) * 100%);
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.8;
+}
+
+.onda.viva i {
+  animation: onda 900ms ease-in-out infinite;
+  animation-delay: calc(var(--i) * -70ms);
+}
+
+@keyframes onda {
+  50% {
+    transform: scaleY(0.3);
+  }
+}
+
+/* Mensaje de audio */
+.msj-audio {
+  display: grid;
+  gap: 8px;
+}
+
+.audio-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.audio-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--lima-clara);
+}
+
+.audio-dur {
+  font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.audio-texto {
+  font-size: var(--t-xs);
+  line-height: 1.45;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.audio-texto.transcribiendo {
+  animation: respirar 1.2s ease-in-out infinite;
+}
+
+@keyframes respirar {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ---------- Los datos viajan ----------
+   En Cargar, lo que decís sale de tu mensaje y cae en la hoja de carga.
+   En Consultar, cada dato sale del robot (tu campo) y llega a la respuesta. */
+
+/* Copia que vuela, suelta encima de la página (la mueve AgrobotVuelo.jsx) */
+.vuelo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 35;
+  margin: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: none !important;
+}
+
+/* Cargar: la palabra que salió de tu mensaje */
+.vuelo-palabra {
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: var(--lima-clara);
+  color: var(--navy);
+  font-family: var(--f-texto);
+  font-size: var(--t-s);
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow:
+    0 16px 30px -10px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(10, 30, 41, 0.2);
+}
+
+/* Las palabras que Agrobot entendió quedan resaltadas en tu mensaje */
+.agrobot mark {
+  color: inherit;
+  background-color: transparent;
+}
+
+.marca-palabra {
+  border-radius: 3px;
+  background: linear-gradient(rgba(10, 30, 41, 0.24), rgba(10, 30, 41, 0.24)) 0 92% / 0 42% no-repeat;
+  transition: background-size 280ms var(--ease-salida);
+}
+
+.marca-palabra.marcada {
+  background-size: 100% 42%;
+}
+
+/* Consultar: los datos de la respuesta que vienen de tu campo */
+.marca-dato {
+  color: var(--lima-clara);
+  font-weight: 600;
+}
+
+/* De dónde sale cada dato */
+.fuentes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.fuentes-titulo {
+  margin-right: 2px;
+  color: var(--suave);
+  font-size: 12px;
+}
+
+.fuente {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 246, 107, 0.3);
+  background: #0f2a33;
+  color: var(--hueso);
+  font-family: var(--f-texto);
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.fuente svg {
+  flex: none;
+  color: var(--lima-clara);
+}
+
+.fuente strong {
+  font-weight: 600;
+}
+
+.fuente span {
+  color: var(--suave);
+}
+
+.fuente[data-llego='false'] {
+  visibility: hidden;
+}
+
+.fuente[data-llego='true'] {
+  animation: posar 420ms var(--ease-salida);
+}
+
+@keyframes posar {
+  from {
+    box-shadow: 0 0 0 5px rgba(201, 246, 107, 0.35);
+  }
+}
+
+.msj-bot > .pensando {
+  display: flex;
+  padding: 2px 0 4px;
+}
+
+/* Mientras las palabras viajan, Agrobot anota */
+.msj-anotando {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--suave);
+  font-size: var(--t-xs);
+}
+
+.msj-anotando svg {
+  color: var(--lima-clara);
+  animation: lapiz 0.8s ease-in-out infinite;
+}
+
+@keyframes lapiz {
+  50% {
+    transform: translate(2px, -2px) rotate(-10deg);
+  }
+}
+
+/* ---------- La hoja de carga: el papel del portapapeles del robot, en grande ---------- */
+.hoja {
+  --papel: #f3f4ea;
+  --tinta: #0a1e29;
+  --tinta-campo: #18704a;
+  --tinta-falta: #b4520f;
+  position: relative;
+  z-index: 2;
+  padding: 8px;
+  border-radius: 16px;
+  /* La tabla, del mismo verde que la del robot */
+  background: linear-gradient(160deg, #3a6e5d, #2a5446);
+  box-shadow:
+    0 34px 60px -26px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* En compu la hoja va entre el chat y el robot, siempre a la vista en Cargar.
+   Al entrar en Cargar sale del portapapeles que el robot tiene en la mano (a su izquierda). */
+@media (min-width: 961px) {
+  .hoja {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    justify-self: end;
+    width: var(--ancho-hoja);
+    transform: rotate(-1.4deg);
+    transform-origin: 128% 57%;
+    animation: sacar-hoja 680ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  }
+}
+
+@keyframes sacar-hoja {
+  from {
+    opacity: 0;
+    transform: scale(0.14) rotate(10deg);
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+.hoja-broche {
+  position: absolute;
+  z-index: 1;
+  top: -8px;
+  left: 50%;
+  width: 78px;
+  height: 20px;
+  translate: -50% 0;
+  border-radius: 7px 7px 9px 9px;
+  background: linear-gradient(#4f6a63, #12382c);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+}
+
+.hoja-papel {
+  position: relative;
+  padding: 18px 14px 10px;
+  border-radius: 10px;
+  background: var(--papel);
+  color: var(--tinta);
+  overflow: hidden;
+  animation: aparecer 300ms var(--ease-salida);
+}
+
+.hoja-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1.5px solid var(--tinta);
+}
+
+.hoja-cabecera strong {
+  font-family: var(--f-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.hoja-guardada .hoja-campo,
+.hoja-descartada .hoja-campo {
+  visibility: hidden;
+}
+
+.hoja-campo {
+  font-size: 11px;
+  color: rgba(10, 30, 41, 0.55);
+}
+
+.hoja-filas {
+  margin: 0;
+}
+
+.hoja-fila {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  min-height: 27px;
+  margin: 0 -6px;
+  padding: 5px 6px 3px;
+  border-bottom: 1px solid rgba(10, 30, 41, 0.12);
+}
+
+.hoja-fila dt {
+  font-family: var(--f-display);
+  font-size: 11.5px;
+  color: rgba(10, 30, 41, 0.55);
+}
+
+.hoja-fila dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  min-width: 0;
+  min-height: 1.3em;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Un renglón vacío mide lo mismo que uno escrito (le da una línea de base) */
+.hoja-fila dd::before {
+  content: '\200b';
+}
+
+/* Cuando llega una palabra, el renglón se ilumina y el dato se escribe de izquierda a derecha */
+.hoja-fila.llena {
+  animation: llega 800ms var(--ease-salida);
+}
+
+.hoja-fila.llena.de-campo {
+  animation-name: llega-campo;
+}
+
+@keyframes llega {
+  from {
+    background-color: rgba(201, 246, 107, 0.7);
+  }
+}
+
+@keyframes llega-campo {
+  from {
+    background-color: rgba(47, 158, 107, 0.22);
+  }
+}
+
+.hoja-tinta,
+.hoja-extra {
+  animation: escribir 440ms var(--ease-salida) both;
+}
+
+.de-campo .hoja-tinta,
+.hoja-extra {
+  color: var(--tinta-campo);
+}
+
+.hoja-extra::before {
+  content: '· ';
+  color: rgba(10, 30, 41, 0.4);
+}
+
+.hoja-cuenta {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  /* La cuenta la hizo Agrobot: va en su verde y se lee bien sobre el papel */
+  color: var(--tinta-campo);
+  animation: aparecer 320ms var(--ease-salida) 220ms both;
+}
+
+@keyframes escribir {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Lo que falta queda titilando hasta que se lo digas */
+.hoja-fila.falta {
+  background: linear-gradient(90deg, rgba(232, 131, 58, 0.16), rgba(232, 131, 58, 0) 85%);
+}
+
+.hoja-fila.falta dt {
+  color: var(--tinta-falta);
+}
+
+.hoja-falta {
+  color: var(--tinta-falta);
+  font-size: 12px;
+  font-weight: 600;
+  animation: falta 1.1s ease-in-out infinite;
+}
+
+@keyframes falta {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Qué tinta es de quién */
+.hoja-pie,
+.hoja-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: rgba(10, 30, 41, 0.62);
+}
+
+.hoja-leyenda {
+  display: none;
+  margin: 0;
+  gap: 8px;
+}
+
+.hoja-pie span,
+.hoja-leyenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hoja-pie span::before,
+.hoja-leyenda span::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tinta);
+}
+
+.hoja-pie .de-campo::before,
+.hoja-leyenda .de-campo::before {
+  background: var(--tinta-campo);
+}
+
+/* El sello cae cuando confirmás */
+/* Va arriba a la derecha, como en un formulario, para no tapar ningún dato */
+.hoja-sello {
+  position: absolute;
+  top: 3px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 2.5px solid var(--tinta-campo);
+  border-radius: 8px;
+  outline: 1px solid var(--tinta-campo);
+  outline-offset: 2px;
+  color: var(--tinta-campo);
+  background: rgba(243, 244, 234, 0.78);
+  font-family: var(--f-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transform: rotate(-6deg);
+}
+
+.hoja-sello svg {
+  width: 17px;
+  height: 17px;
+}
+
+.hoja-sello.cae {
+  animation: sello 520ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+@keyframes sello {
+  0% {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.9);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(0.94);
+  }
+  100% {
+    transform: rotate(-6deg) scale(1);
+  }
+}
+
+.hoja-sello.descartada {
+  border-color: var(--tinta-falta);
+  outline-color: var(--tinta-falta);
+  color: var(--tinta-falta);
+  animation: sello 520ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.hoja-descartada .hoja-filas dd {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+
+/* Confirmar o cancelar, adentro del chat */
+.carga-acciones {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  animation: aparecer var(--dur-media) var(--ease-salida) both;
+}
+
+/* Mientras Agrobot escribe, lo que falta (texto, botones, tilde) ya ocupa su lugar sin verse:
+   el globo tiene su tamaño final desde el principio y el chat baja una sola vez */
+.por-escribir {
+  visibility: hidden;
+}
+
+.carga-acciones.oculta,
+.msj-tilde.oculta {
+  visibility: hidden;
+  animation: none;
+}
+
+.msj-respuesta {
+  margin: 8px 0 0;
+  color: var(--suave);
+  font-size: 12px;
+}
+
+.msj-respuesta.guardada {
+  color: var(--lima-clara);
+}
+
+.carga-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-family: var(--f-display);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform var(--dur-corta) var(--ease-salida),
+    background-color var(--dur-corta),
+    border-color var(--dur-corta),
+    box-shadow 300ms var(--ease-salida);
+}
+
+.carga-boton.confirmar {
+  border: 0;
+  background: var(--lima-clara);
+  color: var(--navy);
+}
+
+.carga-boton.confirmar:hover:not(:disabled) {
+  background: #d8fb8c;
+}
+
+.carga-boton.cancelar {
+  border: 1px solid var(--linea);
+  background: transparent;
+  color: var(--suave);
+}
+
+.carga-boton.cancelar:hover:not(:disabled) {
+  border-color: rgba(240, 242, 232, 0.3);
+  color: var(--hueso);
+}
+
+.carga-boton:focus-visible {
+  outline: 2px solid var(--lima-clara);
+  outline-offset: 2px;
+}
+
+.carga-boton:disabled {
+  cursor: default;
+}
+
+.carga-boton.pulsado {
+  transform: scale(0.94);
+}
+
+.carga-boton.confirmar.pulsado {
+  box-shadow: 0 0 0 6px rgba(201, 246, 107, 0.25);
+}
+
+/* Con el mouse encima del chat, Confirmar invita a que lo toques vos */
+.carga-boton.invita {
+  animation: invitar 1.6s ease-in-out infinite;
+}
+
+@keyframes invitar {
+  50% {
+    box-shadow: 0 0 0 6px rgba(201, 246, 107, 0.22);
+  }
+}
+
+.msj-tilde {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--lima-clara);
+  color: var(--navy);
+  vertical-align: -4px;
+}
+
+@media (max-width: 560px) {
+  .vidrio {
+    --ancho-op: min(128px, 38vw);
+  }
+  .vidrio button {
+    padding: 0 10px;
+  }
+}
+
 @media (max-width: 560px) {
   .ventana-chat {
-    height: 480px;
-    padding: 20px 14px;
+    padding: 18px 14px 18px;
   }
   .msj {
     max-width: 94%;
+  }
+}
+
+/* El robot acompaña el alto del chat, así todo entra en la pantalla */
+@media (min-width: 961px) {
+  .agrobot {
+    --alto-robot: min(420px, calc(var(--alto-chat) + 120px));
+  }
+  .agrobot .robot-escena {
+    height: var(--alto-robot);
+  }
+  /* En Cargar la columna del robot es más angosta: si hace falta, el robot se achica para no cortarse */
+  .agrobot.modo-cargar .robot-escena {
+    height: min(var(--alto-robot), calc(var(--ancho-robot) * 1.6));
+  }
+}
+
+/* Celular y tablet: el robot pasa al lado de la bajada para que título, robot, chat e interruptor
+   entren en una pantalla. Los contenedores intermedios se "abren" (display: contents) y todo se
+   acomoda en una sola grilla. */
+@media (max-width: 960px) {
+  .agrobot {
+    --alto-chat: clamp(240px, calc(100svh - 550px), 400px);
+  }
+  .agrobot .contenedor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 42%);
+    column-gap: 12px;
+  }
+  .agrobot-cabecera,
+  .agrobot-escenario,
+  .agrobot-demo {
+    display: contents;
+  }
+  .agrobot .seccion-indice {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .agrobot-cabecera .titulo {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-bottom: 8px;
+  }
+  .agrobot-cabecera .bajada {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: center;
+    font-size: var(--t-s);
+  }
+  .agrobot-demo .robot {
+    grid-column: 2;
+    grid-row: 3;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .agrobot .robot-escena {
+    width: 100%;
+    height: 160px;
+  }
+  .agrobot .robot-estado {
+    gap: 6px;
+    padding: 4px 9px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .agrobot-demo .ventana {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    margin-top: 10px;
+  }
+  .agrobot-ejemplos {
+    grid-column: 1 / -1;
+    grid-row: 5;
+  }
+  .agrobot-nota {
+    grid-column: 1 / -1;
+    grid-row: 6;
+  }
+  /* La hoja sale del robot hacia la izquierda y tapa la bajada mientras se carga.
+     Los márgenes negativos hacen que no estire la fila: el alto de la sección no cambia. */
+  .hoja {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: end;
+    justify-self: start;
+    margin: -80px 0 -9px;
+    width: min(calc(100% + 10px), 340px);
+    padding: 5px;
+    border-radius: 13px;
+    /* Sale del portapapeles del robot, que está a su derecha */
+    transform-origin: 100% 55%;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(30%) scale(0.2) rotate(8deg);
+    transition:
+      transform 600ms cubic-bezier(0.22, 1.25, 0.36, 1),
+      opacity 240ms var(--ease-salida),
+      visibility 0s linear 600ms;
+  }
+  .hoja.abierta {
+    opacity: 1;
+    visibility: visible;
+    transform: rotate(-1deg);
+    transition-delay: 0s;
+  }
+  .hoja-broche {
+    top: -6px;
+    width: 56px;
+    height: 14px;
+  }
+  .hoja-papel {
+    padding: 10px 8px 5px;
+  }
+  .hoja-cabecera {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    padding-bottom: 3px;
+  }
+  .hoja-cabecera strong {
+    font-size: 12.5px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .hoja-campo,
+  .hoja-pie,
+  .hoja-cuenta {
+    display: none;
+  }
+  .hoja-leyenda {
+    display: flex;
+    font-size: 9.5px;
+    line-height: 1.25;
+  }
+  .hoja-fila {
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 6px;
+    min-height: 18px;
+    margin: 0 -4px;
+    padding: 1px 4px 1px;
+  }
+  .hoja-fila dt {
+    font-size: 10px;
+  }
+  .hoja-fila dd {
+    font-size: 12px;
+  }
+  .hoja-falta {
+    font-size: 11px;
+  }
+  /* En la hoja angosta el sello queda redondo, solo con la tilde, para no tapar el título */
+  .hoja-sello {
+    top: 7px;
+    right: 7px;
+    padding: 4px;
+    border-radius: 50%;
+    outline-offset: 1px;
+  }
+  .hoja-sello svg {
+    width: 15px;
+    height: 15px;
+  }
+  .hoja-sello-texto {
+    display: none;
+  }
+  .agrobot-cabecera .bajada {
+    transition: opacity 240ms var(--ease-salida);
+  }
+  .agrobot.hoja-abierta .agrobot-cabecera .bajada {
+    opacity: 0;
   }
 }

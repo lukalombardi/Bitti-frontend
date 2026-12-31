@@ -89,6 +89,25 @@ function Rinde({ lotes }) {
   )
 }
 
+function Stock({ insumos, alerta }) {
+  return (
+    <figure className="adjunto">
+      <ul className="barras stock" aria-label="Stock de insumos en el galpón">
+        {insumos.map((i) => (
+          <li key={i.nombre} className={i.bajo ? 'bajo' : ''}>
+            <span className="barras-nombre">{i.nombre}</span>
+            <span className="barras-pista">
+              <span className="barras-valor" style={{ width: `${i.nivel * 100}%` }} />
+            </span>
+            <span className="barras-numero">{i.cantidad}</span>
+          </li>
+        ))}
+      </ul>
+      {alerta && <figcaption className="chip-alerta">{alerta}</figcaption>}
+    </figure>
+  )
+}
+
 export default function Adjunto({ adjunto }) {
   switch (adjunto?.tipo) {
     case 'humedad':
@@ -99,6 +118,8 @@ export default function Adjunto({ adjunto }) {
       return <Pasos {...adjunto} />
     case 'rinde':
       return <Rinde {...adjunto} />
+    case 'stock':
+      return <Stock {...adjunto} />
     default:
       return null
   }

@@ -13,6 +13,15 @@ const ESTADOS = {
   alerta: 'Animal fuera de la cerca',
   explicando: 'Explicando paso a paso',
   contento: 'Buena campaña',
+  // Modo Cargar
+  atento: 'Listo para anotar',
+  transcribiendo: 'Transcribiendo el audio',
+  entendiendo: 'Entendiendo lo que dijiste',
+  anotando: 'Armando la carga',
+  preguntando: 'Le falta un dato',
+  esperando: 'Esperando que confirmes',
+  guardado: 'Carga guardada',
+  descartado: 'No guardó nada',
 }
 
 function hayWebGL() {
@@ -38,7 +47,7 @@ class SinRomper extends Component {
   }
 }
 
-export default function AgrobotRobot({ modo, reducido, saludar = 0 }) {
+export default function AgrobotRobot({ modo, reducido, saludar = 0, cargar = false, hoja = 'vacia' }) {
   const caja = useRef(null)
   const [cerca, setCerca] = useState(false) // se monta recién cuando la sección se acerca
   const [visible, setVisible] = useState(false)
@@ -91,7 +100,7 @@ export default function AgrobotRobot({ modo, reducido, saludar = 0 }) {
         {cerca && webgl ? (
           <SinRomper respaldo={<RobotEstatico />}>
             <Suspense fallback={<RobotEstatico />}>
-              <Robot3D modo={modo} activo={visible && paginaVisible} reducido={reducido} saludo={saludo} seguirMouse={conMouse && visible && paginaVisible} onFallo={usarRespaldo} />
+              <Robot3D modo={modo} activo={visible && paginaVisible} reducido={reducido} saludo={saludo} seguirMouse={conMouse && visible && paginaVisible} onFallo={usarRespaldo} cargar={cargar} hoja={hoja} />
             </Suspense>
           </SinRomper>
         ) : (
